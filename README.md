@@ -1,21 +1,34 @@
-# ChristmasList
+# Deseario
 
-Lista de regalos para los Reyes Magos. Web estática, sin instalación ni compilación.
+Listas de deseos y cartas a los Reyes Magos para compartir con un enlace, sin registrarse.
 
-## Añadir un regalo
+Cada lista tiene dos enlaces:
 
-Edita `regalos.json` y añade una línea:
+- **Para compartir** (`#/ver/CÓDIGO`): solo permite verla.
+- **Privado** (`#/editar/CÓDIGO`): permite añadir, editar y borrar. En la base de datos solo se guarda su huella, así que no se puede recuperar.
 
-```json
-{ "nombre": "Nombre del artículo", "foto": "img/mi-foto.jpg", "enlace": "https://tienda.com/articulo" }
-```
+## Poner en marcha la base de datos
 
-`foto` puede ser un archivo de la carpeta `img/` (recomendado) o la dirección de una imagen. Si falta o falla, sale el dibujo de un regalo.
+1. Crea un proyecto en [Supabase](https://supabase.com/dashboard).
+2. En **SQL Editor**, pega todo `supabase/esquema.sql` y pulsa **Run**.
+3. En **Settings > API Keys**, copia la clave **publishable** (`sb_publishable_...`). La dirección del proyecto es `https://IDENTIFICADOR.supabase.co`.
+4. Escribe ambos datos en `config.js`. Son públicos por diseño. La clave **secret** no se usa y no debe aparecer nunca en este repositorio.
 
 ## Verla en tu ordenador
 
 `python3 -m http.server` y abre http://localhost:8000
 
-## Colores
+## Archivos
 
-Los colores y la letra siguen el estilo del portfolio. Se cambian en las primeras líneas de `estilos.css`.
+| Archivo | Qué hace |
+| --- | --- |
+| `index.html` | Cabecera, dibujos y menú |
+| `app.js` | Páginas y formularios |
+| `api.js` | Llamadas a Supabase |
+| `estilos.css` | Diseño (los colores están en las primeras líneas) |
+| `supabase/esquema.sql` | Tablas, funciones y permisos |
+
+## Límites
+
+60 regalos por lista. Las fotos se reducen en el dispositivo antes de guardarse.
+Crear listas no exige registro ni tiene un tope por persona, así que conviene vigilar el tamaño de la base de datos si la web recibe muchas visitas.

@@ -1,8 +1,0 @@
-[
-  { "nombre": "Auriculares inalámbricos", "foto": "img/auriculares.svg", "enlace": "https://www.amazon.es/s?k=auriculares+inalambricos" },
-  { "nombre": "Cámara instantánea", "foto": "img/camara.svg", "enlace": "https://www.fnac.es/" },
-  { "nombre": "Cafetera italiana", "foto": "img/cafetera.svg", "enlace": "https://www.elcorteingles.es/" },
-  { "nombre": "Reloj de pulsera", "foto": "img/reloj.svg", "enlace": "https://www.amazon.es/s?k=reloj+de+pulsera" },
-  { "nombre": "Novela de misterio", "foto": "img/libro.svg", "enlace": "https://www.casadellibro.com/" },
-  { "nombre": "Mando de consola", "foto": "img/mando.svg", "enlace": "https://www.game.es/" }
-]
