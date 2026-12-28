@@ -245,32 +245,18 @@ function abrir() {
     h('button', { type: 'submit', class: 'boton' }, 'Abrir lista')));
 }
 
-const nombreTienda = enlace => new URL(enlace).hostname.replace(/^www\./, '');
-
-function fotoDe(r) {
+function tarjeta(r, acciones) {
   const img = h('img', { alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: () => { if (!img.src.endsWith(SIN_FOTO)) img.src = SIN_FOTO; } });
   img.src = r.foto || SIN_FOTO;
-  return img;
-}
-
-// La tienda no se puede mostrar dentro del modal: casi todas lo prohíben. Se enseña la ficha y un botón.
-function ficha(r) {
   const enlace = r.enlace && leerEnlace(r.enlace);
-  dialogo(r.nombre, h('div', { class: 'ficha' },
-    fotoDe(r),
-    r.detalles && h('p', {}, r.detalles),
-    enlace ? h('a', { class: 'boton ancho', href: enlace, target: '_blank', rel: 'noopener noreferrer' }, `Ver en ${nombreTienda(enlace)}`)
-      : h('p', { class: 'ayuda' }, 'Este regalo no tiene enlace a ninguna tienda.')));
-}
-
-function tarjeta(r, acciones) {
-  const enlace = r.enlace && leerEnlace(r.enlace);
+  const contenido = [
+    h('span', { class: 'foto' }, img),
+    h('span', { class: 'nombre' }, r.nombre),
+    r.detalles && h('span', { class: 'detalles' }, r.detalles),
+    enlace && h('span', { class: 'tienda' }, new URL(enlace).hostname.replace(/^www\./, '')),
+  ];
   return h('li', {},
-    h('button', { type: 'button', class: 'abrir', 'aria-haspopup': 'dialog', onclick: () => ficha(r) },
-      h('span', { class: 'foto' }, fotoDe(r)),
-      h('span', { class: 'nombre' }, r.nombre),
-      r.detalles && h('span', { class: 'detalles' }, r.detalles),
-      enlace && h('span', { class: 'tienda' }, nombreTienda(enlace))),
+    enlace ? h('a', { class: 'regalo', href: enlace, target: '_blank', rel: 'noopener noreferrer' }, contenido) : h('div', { class: 'regalo' }, contenido),
     acciones);
 }
 
