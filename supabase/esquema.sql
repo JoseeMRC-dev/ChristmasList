@@ -1,4 +1,4 @@
--- Deseario: base de datos.
+-- Starwished: base de datos.
 -- Pégalo entero en Supabase > SQL Editor y pulsa Run. Se puede ejecutar más de una vez.
 --
 -- Las tablas viven en el esquema "privado", que la API no publica: la web solo puede

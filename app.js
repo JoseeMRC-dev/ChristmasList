@@ -143,7 +143,7 @@ function cabecera({ vista, tipo = 'deseos', titulo, texto = '', cuenta = false, 
   const titular = () => {
     const t = typeof titulo === 'function' ? titulo() : titulo;
     $('h1').textContent = t;
-    document.title = vista === 'inicio' ? 'Deseario: listas de deseos para compartir' : `${t} · Deseario`;
+    document.title = vista === 'inicio' ? 'Starwished: listas de deseos para compartir' : `${t} · Starwished`;
   };
   document.body.dataset.vista = vista;
   document.body.dataset.tipo = tipo;

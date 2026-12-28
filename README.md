@@ -1,4 +1,4 @@
-# Deseario
+# Starwished
 
 Listas de deseos y cartas a los Reyes Magos para compartir con un enlace, sin registrarse.
 
