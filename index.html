@@ -15,20 +15,84 @@
   <svg class="arte" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
       <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--cielo1)"/><stop offset=".85" stop-color="var(--cielo2)"/></linearGradient>
-      <g id="camello" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
-        <g fill="none" stroke-width="5"><path d="M40 66 35 88l3 24M50 68l3 22-5 22M74 68l-3 22 5 22M84 64l7 24-4 24"/><path stroke-width="2.5" d="M31 58q-8 8-4 21"/><path stroke-width="10" d="M82 62c18 8 22-6 22-26"/></g>
-        <path stroke="none" d="M30 62c0-14 14-14 22-28 6-6 12-6 18 0 6 12 20 12 22 26 0 12-12 17-32 17S30 74 30 62Z"/>
-        <path stroke="none" d="M99 38q0-11 11-10l13 6q4 5-3 7l-15 2ZM103 30l-1-7 6 5Z"/>
-        <g stroke="none"><path fill="var(--manto)" d="M42 56q6-34 18-41 13 7 16 41-17 7-34 0Z"/><circle cx="60" cy="10" r="6.5"/><path fill="var(--astro)" d="M53 6 51-6l6 5 3-8 3 8 6-5-2 12Z"/></g>
-      </g>
     </defs>
     <path fill="url(#cielo)" d="M0 0h1200v640H0z"/>
     <g id="estrellas" fill="var(--astro)"></g>
     <path fill="var(--duna1)" d="M0 455q210-95 430-30t420-20 350-10v245H0Z"/>
     <path fill="var(--duna2)" d="M0 530q260-20 520-52t680 22v140H0Z"/>
-    <g class="reyes" color="var(--duna4)"><use href="#camello" transform="translate(385 390)"/><use href="#camello" transform="translate(540 376)"/><use href="#camello" transform="translate(695 372)"/></g>
     <path fill="var(--duna3)" d="M0 560q300 60 620 10t580 10v60H0Z"/>
     <path fill="var(--fondo)" d="M0 612q340 40 660 4t540 8v16H0Z"/>
+  </svg>
+  <svg class="reyes" viewBox="12 -38 486 160" role="img" aria-label="Melchor, Gaspar y Baltasar en camello">
+    <defs>
+      <g id="camello" stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="64" cy="113" rx="44" ry="4" fill="#000" opacity=".35"/>
+        <path fill="none" stroke="var(--pelo2)" stroke-width="6" d="m47 68 5 22-4 22M77 68l-4 22 5 22"/>
+        <path fill="none" stroke="var(--pelo2)" stroke-width="3" d="M31 58q-8 8-4 21"/>
+        <path fill="none" stroke="var(--pelo)" stroke-width="6.5" d="m39 66-5 22 4 24M85 64l7 24-4 24"/>
+        <path fill="none" stroke="var(--pelo)" stroke-width="11" d="M82 62c18 8 22-6 22-26"/>
+        <path fill="var(--pelo)" d="M30 62c0-14 14-14 22-28 6-6 12-6 18 0 6 12 20 12 22 26 0 12-12 17-32 17S30 74 30 62Z"/>
+        <path fill="var(--pelo)" d="M98 38q0-12 12-11l14 7q4 5-3 7l-16 2ZM103 30l-1-8 7 6Z"/>
+        <circle cx="111" cy="32.5" r="1.6" fill="#1c0f0a"/>
+        <path fill="none" stroke="var(--oro)" stroke-width="1.6" d="m116 29-2 13M114 37q-14 14-30 6"/>
+        <path fill="var(--capa2)" d="M37 48q24-10 48 0l4 24q-28 9-56 0Z"/>
+        <path fill="none" stroke="var(--oro)" stroke-width="2.5" d="M33 72q28 9 56 0"/>
+        <path fill="none" stroke="var(--oro)" stroke-width="2" stroke-dasharray=".1 5" d="M34 76q27 9 54 0"/>
+      </g>
+      <g id="cuerpo" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="var(--tunica)" d="M50 14h24l7 44q-16 6-32 0Z"/>
+        <path fill="#3a1d12" d="M66 58h9l2 11 8 2v4H68Z"/>
+        <path fill="var(--capa)" d="M52 11q-15 6-22 50 14 7 27 3l4-50ZM72 11q9 5 13 26l-10 2-6-25Z"/>
+        <path fill="none" stroke="var(--oro)" stroke-width="2" d="m61 15-4 49"/>
+        <path fill="none" stroke="var(--capa)" stroke-width="8" d="M75 21q4 13 14 13"/>
+        <circle cx="93" cy="34" r="3.6" fill="var(--piel)"/>
+      </g>
+    </defs>
+    <!-- Melchor: anciano de barba blanca, con oro -->
+    <g class="melchor">
+      <use href="#camello"/><use href="#cuerpo"/>
+      <path fill="#fff" d="M47 13q15-7 30 0l1 7q-16-6-32 0Z"/><g fill="#2a1238"><circle cx="52" cy="15" r="1"/><circle cx="73" cy="15" r="1"/></g>
+      <path fill="#e9e6f2" d="M50-6q-5 14-1 22h12V-8Z"/>
+      <circle cx="63" cy="-1" r="11" fill="var(--piel)"/>
+      <path fill="#fff" d="M52 0q3 3 6 3 6-2 8 0 5-2 9-3 2 14-4 23-3 7-6 9-4-3-7-9-7-9-6-23Z"/>
+      <path fill="none" stroke="#c9c4da" stroke-width="1.2" stroke-linecap="round" d="M60 11q1 8 4 13M68 11q0 7-2 12"/>
+      <path fill="none" stroke="#a4553c" stroke-width="1.5" stroke-linecap="round" d="M64 7.5q2 1.5 4 0"/>
+      <g fill="#2b1a14"><circle cx="62" cy="-2" r="1.4"/><circle cx="70" cy="-2" r="1.4"/></g>
+      <path fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" d="m59-5.5 4-1M68.5-6.5l4 1"/>
+      <path fill="var(--oro)" d="M51-8 47-27l9 8 7-13 7 13 9-8-4 19q-12 4-24 0Z"/><path fill="none" stroke="#b97a14" stroke-width="1.5" d="M51-10q12 4 24 0"/>
+      <circle cx="63" cy="-16" r="2.6" fill="#e0304e"/><g fill="#fff"><circle cx="47" cy="-28" r="2"/><circle cx="63" cy="-33" r="2"/><circle cx="79" cy="-28" r="2"/></g>
+      <path fill="#a8641a" d="M85 20h20v11H85Z"/><path fill="var(--oro)" d="M85 20q0-9 10-9t10 9ZM93 19h4v6h-4Z"/><path fill="none" stroke="var(--oro)" stroke-width="1.5" d="M85 20h20v11H85Z"/>
+    </g>
+    <!-- Gaspar: barba castaña, con incienso -->
+    <g class="gaspar" transform="translate(180)">
+      <use href="#camello"/><use href="#cuerpo"/>
+      <path fill="#8a3f1c" d="M51-8q-7 13-3 23 6 3 12 0l2-22Z"/>
+      <circle cx="63" cy="-1" r="11" fill="var(--piel)"/>
+      <path fill="#a9501f" d="M52-1q3 5 7 4 5-2 7 0 5-2 8-3 2 9-3 14-5 5-10 1-8-5-9-16Z"/>
+      <path fill="none" stroke="#ffd9c0" stroke-width="1.5" stroke-linecap="round" d="M64 7q2 1.5 4 0"/>
+      <g fill="#2b1a14"><circle cx="62" cy="-2" r="1.4"/><circle cx="70" cy="-2" r="1.4"/></g>
+      <path fill="none" stroke="#8a3f1c" stroke-width="1.6" stroke-linecap="round" d="m59-5.5 4-1M68.5-6.5l4 1"/>
+      <path fill="#14643f" d="M53-12q0-12 10-12t10 12Z"/>
+      <path fill="var(--oro)" d="M51-8 49-20q4 5 7 5 1-6 0-8 4 4 7 8 3-4 7-8-1 4 0 8 4 0 7-5L75-8q-12 4-24 0Z"/><path fill="none" stroke="#b97a14" stroke-width="1.5" d="M51-10q12 4 24 0"/>
+      <circle cx="63" cy="-25" r="2.6" fill="var(--oro)"/><circle cx="63" cy="-13" r="2" fill="#2fc27c"/>
+      <path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".65" d="M95 9q-5-5 0-10t0-11M100 8q4-4 1-8"/>
+      <path fill="var(--oro)" d="M86 21h20q-1 11-10 11t-10-11ZM88 19q1-8 8-8t8 8ZM92 31h8l2 4H90Z"/><g fill="#8a4a10"><circle cx="92" cy="16" r="1"/><circle cx="96" cy="15" r="1"/><circle cx="100" cy="16" r="1"/></g>
+    </g>
+    <!-- Baltasar: piel negra y turbante, con mirra -->
+    <g class="baltasar" transform="translate(360)">
+      <use href="#camello"/><use href="#cuerpo"/>
+      <circle cx="63" cy="-1" r="11" fill="var(--piel)"/>
+      <path fill="#1a0d08" d="M52-3q2 7 6 9 5 3 8 2 4 1 8-4-1 9-9 9-11-1-13-16Z"/>
+      <path fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" d="M64 6.5q2.5 1.5 5 0"/>
+      <g fill="#fff"><circle cx="62" cy="-2" r="2.1"/><circle cx="70" cy="-2" r="2.1"/></g><g fill="#1a0d08"><circle cx="62.5" cy="-2" r="1.2"/><circle cx="70.5" cy="-2" r="1.2"/></g>
+      <circle cx="53" cy="6" r="2" fill="none" stroke="var(--oro)" stroke-width="1.5"/>
+      <path fill="#7be0ff" d="M66-22q-2-13 8-15 4 9-5 17Z"/>
+      <path fill="#fff" d="M50-7q-5-16 13-17 18 1 13 17-13-5-26 0Z"/>
+      <path fill="none" stroke="#c7bbe8" stroke-width="1.6" stroke-linecap="round" d="M50-11q9-10 22-11M54-8q9-9 22-9"/>
+      <path fill="var(--oro)" d="m50-10-1-6 6 3 3-5 5 4 5-4 3 5 6-3-1 9q-13-5-26 0Z"/>
+      <circle cx="67" cy="-20" r="3" fill="#e0304e" stroke="var(--oro)" stroke-width="1.5"/>
+      <path fill="#b78cff" d="M90 18h12q5 5 3 11-2 5-9 5t-9-5q-2-6 3-11Z"/><path fill="var(--oro)" d="M90 14h12v4H90ZM93 9h6v5h-6ZM87 24h18v3H87Z"/>
+    </g>
   </svg>
   <div class="titular">
     <svg class="estrella" viewBox="0 0 320 320" aria-hidden="true">
