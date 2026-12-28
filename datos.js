@@ -39,3 +39,14 @@ export const borrarLista = codigo => llamar('borrar_lista', { p_codigo: codigo }
 export const borrarRegalo = (codigo, id) => llamar('borrar_regalo', { p_codigo: codigo, p_id: id });
 export const guardarRegalo = (codigo, { id = null, nombre, enlace, foto, detalles }) =>
   llamar('guardar_regalo', { p_codigo: codigo, p_id: id, p_nombre: nombre, p_enlace: enlace, p_foto: foto, p_detalles: detalles });
+
+// Pide a nuestro servidor la foto del producto. Devuelve la imagen, o null si la tienda no la da.
+export async function fotoDeTienda(enlace, senal) {
+  try {
+    const r = await fetch('/api/foto', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enlace }),
+      signal: AbortSignal.any([senal, AbortSignal.timeout(20000)]),
+    });
+    return r.ok && r.headers.get('content-type')?.startsWith('image/') ? await r.blob() : null;
+  } catch { return null; }
+}

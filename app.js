@@ -1,4 +1,5 @@
-import * as api from './api.js';
+import * as api from './datos.js';
+import { condiciones, privacidad } from './legal.js';
 
 const $ = s => document.querySelector(s);
 const main = $('main');
@@ -196,7 +197,7 @@ function inicio() {
       h('h2', {}, 'Cómo funciona'),
       h('ol', { class: 'pasos' },
         h('li', {}, h('strong', {}, 'Crea tu lista'), 'Elige lista de deseos o de Reyes Magos. No hace falta registrarse.'),
-        h('li', {}, h('strong', {}, 'Añade tus regalos'), 'Pon el nombre, una foto y el enlace de la tienda.'),
+        h('li', {}, h('strong', {}, 'Añade tus regalos'), 'Pega el enlace de la tienda y buscamos la foto por ti.'),
         h('li', {}, h('strong', {}, 'Comparte el enlace'), 'Solo quien lo tenga podrá verla, y nadie más podrá cambiarla.')))].filter(Boolean));
 }
 
@@ -220,6 +221,7 @@ function crear() {
     h('label', { class: 'campo' }, '¿De quién es la lista?',
       h('input', { id: 'nombre-lista', name: 'nombre', required: true, maxlength: 60, autocomplete: 'given-name', placeholder: 'Tu nombre' })),
     huecoError(),
+    h('p', { class: 'aceptar' }, 'Al crearla aceptas las ', h('a', { href: '#/condiciones' }, 'condiciones'), ' y la ', h('a', { href: '#/privacidad' }, 'política de privacidad'), '.'),
     h('button', { type: 'submit', class: 'boton' }, 'Crear lista')));
 }
 
@@ -401,27 +403,75 @@ async function reducirFoto(archivo) {
 
 function formularioRegalo(codigo, r, alGuardar) {
   let foto = r?.foto ?? '';
-  let leyendo = null; // foto que aún se está reduciendo
+  let deTienda = false;  // la foto actual la puso la búsqueda automática, así que se puede cambiar sola
+  let trabajo = null;    // foto que se está buscando o reduciendo
+  let busqueda = null;   // para cancelar la búsqueda anterior
+  let buscado = r?.enlace ?? '';
+  let esperaFoto, esperaTienda;
+
   const estado = h('p', { class: 'ayuda', role: 'status' });
   const previa = h('img', { alt: '', onerror: () => {
     if (previa.src.endsWith(SIN_FOTO)) return;
     previa.src = SIN_FOTO;
     estado.textContent = 'Esa dirección no muestra ninguna imagen. Prueba a subir la foto.';
   } });
-  const quitar = h('button', { type: 'button', class: 'texto', onclick: () => { direccion.value = ''; poner(''); } }, 'Quitar foto');
-  const poner = f => { foto = f; estado.textContent = ''; previa.src = f || SIN_FOTO; quitar.style.visibility = f ? '' : 'hidden'; };
-  let espera;
+  const poner = (f, automatica = false) => {
+    foto = f;
+    deTienda = automatica;
+    estado.textContent = '';
+    previa.src = f || SIN_FOTO;
+    quitar.style.visibility = f ? '' : 'hidden';
+  };
+  const cancelar = () => {
+    clearTimeout(esperaFoto);
+    clearTimeout(esperaTienda);
+    busqueda?.abort();
+    previa.classList.remove('buscando');
+  };
+
+  const buscarEnTienda = url => {
+    cancelar();
+    buscado = url;
+    const mia = busqueda = new AbortController();
+    previa.classList.add('buscando');
+    estado.textContent = 'Buscando la foto en la tienda…';
+    trabajo = (async () => {
+      const imagen = await api.fotoDeTienda(url, mia.signal);
+      const datos = imagen && await reducirFoto(imagen).catch(() => null);
+      if (mia.signal.aborted) return;
+      previa.classList.remove('buscando');
+      if (datos) { direccion.value = ''; poner(datos, true); estado.textContent = 'Foto encontrada en la tienda.'; }
+      else {
+        if (deTienda) poner('');
+        estado.textContent = 'Esta tienda no deja coger la foto. Puedes subirla tú o guardar el regalo sin ella.';
+      }
+    })();
+  };
+  // Busca sola al pegar el enlace, salvo que ya haya una foto elegida a mano
+  const mirarEnlace = () => {
+    const url = leerEnlace(tienda.value);
+    traer.disabled = !url;
+    if (url && url !== buscado && (!foto || deTienda)) buscarEnTienda(url);
+  };
+  const tienda = h('input', {
+    name: 'enlace', id: 'regalo-enlace', inputmode: 'url', autocomplete: 'off', placeholder: 'https://…', maxlength: 2000, value: r?.enlace,
+    oninput: () => { clearTimeout(esperaTienda); esperaTienda = setTimeout(mirarEnlace, 600); },
+  });
+  const traer = h('button', { type: 'button', class: 'boton suave', onclick: () => buscarEnTienda(leerEnlace(tienda.value)) }, 'Coger de la tienda');
+  traer.disabled = !leerEnlace(tienda.value);
+
+  const quitar = h('button', { type: 'button', class: 'texto', onclick: () => { cancelar(); direccion.value = ''; poner(''); } }, 'Quitar foto');
   const leerDireccion = () => {
-    clearTimeout(espera);
+    clearTimeout(esperaFoto);
     const u = leerEnlace(direccion.value);
     if (u === null) { estado.textContent = 'Esa dirección de imagen no es válida.'; return false; }
-    if (u ? u !== foto : !foto.startsWith('data:')) poner(u);
+    if (u ? u !== foto : !foto.startsWith('data:') && foto) { cancelar(); poner(u); }
     return true;
   };
   const direccion = h('input', {
     id: 'foto-url', inputmode: 'url', autocomplete: 'off', placeholder: 'https://…', value: foto.startsWith('data:') ? '' : foto,
     // Al escribir y no al salir del campo: así nada se mueve justo al pulsar el botón de guardar
-    oninput: () => { clearTimeout(espera); espera = setTimeout(leerDireccion, 400); },
+    oninput: () => { clearTimeout(esperaFoto); esperaFoto = setTimeout(leerDireccion, 400); },
   });
   const archivo = h('input', {
     type: 'file', accept: 'image/*', id: 'foto-archivo',
@@ -429,43 +479,53 @@ function formularioRegalo(codigo, r, alGuardar) {
       const f = archivo.files[0];
       archivo.value = '';
       if (!f) return;
+      cancelar();
       estado.textContent = 'Preparando la foto…';
-      clearTimeout(espera);
-      leyendo = reducirFoto(f).then(x => { direccion.value = ''; poner(x); }, e => { estado.textContent = e.message; });
+      trabajo = reducirFoto(f).then(x => { direccion.value = ''; poner(x); }, e => { estado.textContent = e.message; });
     },
   });
 
   const d = dialogo(r ? 'Editar regalo' : 'Añadir regalo', h('form', {
     novalidate: true,
     onsubmit: alEnviar(async form => {
-      await leyendo;
       const { nombre, enlace, detalles } = Object.fromEntries(new FormData(form));
       if (!nombre.trim()) { form.elements.nombre.focus(); throw new Error('Escribe el nombre del regalo.'); }
       const url = leerEnlace(enlace);
       if (url === null) { form.elements.enlace.focus(); throw new Error('El enlace de la tienda no es válido. Cópialo entero desde el navegador.'); }
       if (!leerDireccion()) { direccion.focus(); throw new Error('La dirección de la imagen no es válida.'); }
+      clearTimeout(esperaTienda);
+      mirarEnlace(); // por si se pulsa justo después de pegar el enlace
+      await trabajo;
+      if (!d.open) return; // se ha cerrado mientras se buscaba la foto
       const guardado = await api.guardarRegalo(codigo, { id: r?.id, nombre: nombre.trim(), enlace: url, foto, detalles });
       d.close();
       alGuardar(guardado);
       avisar(r ? 'Cambios guardados' : 'Regalo añadido');
     }),
   },
+    h('label', { class: 'campo' }, 'Enlace de la tienda', tienda),
     h('label', { class: 'campo' }, 'Nombre', h('input', { name: 'nombre', id: 'regalo-nombre', maxlength: 120, autocomplete: 'off', placeholder: 'Auriculares inalámbricos', value: r?.nombre })),
-    h('label', { class: 'campo' }, 'Enlace de la tienda', h('input', { name: 'enlace', id: 'regalo-enlace', inputmode: 'url', autocomplete: 'off', placeholder: 'https://…', maxlength: 2000, value: r?.enlace })),
     h('div', { class: 'elegir-foto' },
       h('span', { class: 'foto' }, previa),
       h('div', {},
-        h('label', { class: 'boton suave subir' }, 'Subir foto', archivo),
+        h('div', { class: 'fila' }, traer, h('label', { class: 'boton suave subir' }, 'Subir foto', archivo)),
         h('label', { class: 'campo' }, 'o pega la dirección de la imagen', direccion),
         quitar)),
     estado,
     h('label', { class: 'campo' }, 'Detalles (opcional)', h('input', { name: 'detalles', id: 'regalo-detalles', maxlength: 200, autocomplete: 'off', placeholder: 'Talla, color, modelo…', value: r?.detalles })),
     huecoError(),
     h('button', { type: 'submit', class: 'boton ancho' }, r ? 'Guardar cambios' : 'Añadir a mi lista')));
+  d.addEventListener('close', cancelar);
   poner(foto);
 }
 
-/* ---------- Rutas: #/  #/crear  #/abrir  #/ver/CODIGO  #/editar/CODIGO ---------- */
+function documento(titulo, texto) {
+  cabecera({ vista: 'formulario', titulo });
+  main.replaceChildren(h('article', { class: 'panel documento' },
+    texto.split('\n').map(x => x.trim()).filter(Boolean).map(x => x.startsWith('## ') ? h('h2', {}, x.slice(3)) : h('p', {}, x))));
+}
+
+/* ---------- Rutas: #/  #/crear  #/abrir  #/ver/CODIGO  #/editar/CODIGO  #/condiciones  #/privacidad ---------- */
 
 let turno = 0;
 async function navegar(ev) {
@@ -475,6 +535,8 @@ async function navegar(ev) {
   const [vista, codigo = ''] = location.hash.replace(/^#\/?/, '').split('/');
   if (vista === 'crear') crear();
   else if (vista === 'abrir') abrir();
+  else if (vista === 'condiciones') documento('Condiciones de uso', condiciones);
+  else if (vista === 'privacidad') documento('Política de privacidad', privacidad);
   else if ((vista === 'ver' || vista === 'editar') && codigo) {
     cabecera({ vista: 'formulario', titulo: 'Abriendo la lista…' });
     main.replaceChildren();
@@ -497,6 +559,8 @@ const azar = n => { const x = Math.sin(n * 127.1) * 43758.5; return x - Math.flo
 $('#estrellas').innerHTML = Array.from({ length: 90 }, (_, i) => [azar(i + 1) * 1200, azar(i + 99) * 370, i])
   .filter(([x, y]) => x < 210 || x > 990)
   .map(([x, y, i]) => `<circle cx="${x}" cy="${y}" r="${.8 + azar(i + 200) * 1.7}" opacity="${.4 + azar(i + 300) * .6}"/>`).join('');
+
+$('#año').textContent = new Date().getFullYear();
 
 addEventListener('hashchange', navegar);
 navegar();

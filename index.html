@@ -12,8 +12,7 @@
 <link rel="icon" href="favicon.png" sizes="48x48" type="image/png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&display=swap">
+<link rel="preload" href="fuentes/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
@@ -131,7 +130,11 @@
   </div>
 </header>
 <main><noscript><p>Starwished necesita JavaScript para funcionar.</p></noscript></main>
-<footer><p>Starwished</p><p class="solo-reyes">El agua para los camellos está en la ventana.</p><p class="solo-deseos">Pide un deseo.</p></footer>
+<footer>
+  <p>© <span id="año">2026</span> Starwished</p>
+  <p class="guiño solo-reyes">El agua para los camellos está en la ventana.</p><p class="guiño solo-deseos">Pide un deseo.</p>
+  <p class="legal"><a href="#/condiciones">Condiciones</a><a href="#/privacidad">Privacidad</a></p>
+</footer>
 <p id="aviso" role="status"></p>
 <script type="module" src="app.js"></script>
 </body>

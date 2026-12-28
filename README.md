@@ -20,7 +20,7 @@ Se calculan solos con la fecha del dispositivo (función `reyes()` de `app.js`).
 
 ## Verla en tu ordenador
 
-`python3 -m http.server` y abre http://localhost:8000
+`python3 -m http.server` y abre http://localhost:8000. La foto automática solo funciona en Vercel (o con `vercel dev`)
 
 ## Archivos
 
@@ -28,7 +28,9 @@ Se calculan solos con la fecha del dispositivo (función `reyes()` de `app.js`).
 | --- | --- |
 | `index.html` | Cabecera, dibujos y menú |
 | `app.js` | Páginas y formularios |
-| `api.js` | Llamadas a Supabase |
+| `datos.js` | Llamadas a Supabase y a la función de fotos |
+| `api/foto.mjs` | Función de Vercel que saca la foto del enlace de la tienda |
+| `legal.js` | Condiciones y privacidad (el responsable y el contacto van en `config.js`) |
 | `estilos.css` | Diseño (los colores están en las primeras líneas) |
 | `supabase/esquema.sql` | Tablas, funciones y permisos |
 
@@ -36,3 +38,7 @@ Se calculan solos con la fecha del dispositivo (función `reyes()` de `app.js`).
 
 60 regalos por lista. Las fotos se reducen en el dispositivo antes de guardarse.
 Crear listas no exige registro ni tiene un tope por persona, así que conviene vigilar el tamaño de la base de datos si la web recibe muchas visitas.
+
+La foto automática depende de cada tienda: algunas grandes bloquean las lecturas automáticas y ahí hay que subir la foto a mano.
+
+La letra Onest se distribuye con licencia SIL Open Font License 1.1.
