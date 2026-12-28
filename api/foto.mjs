@@ -1,0 +1,167 @@
+// Función de Vercel: recibe el enlace de una tienda y devuelve la foto del producto.
+// POST /api/foto  { "enlace": "https://..." }  ->  la imagen, o { "error": "..." }
+import http from 'node:http';
+import https from 'node:https';
+import dns from 'node:dns';
+import net from 'node:net';
+import zlib from 'node:zlib';
+
+const LIMITE_PAGINA = 3_000_000;
+const LIMITE_IMAGEN = 4_000_000; // Vercel no permite respuestas de más de 4,5 MB
+const TIPOS_IMAGEN = /^image\/(jpeg|png|webp|gif|avif)$/;
+
+/* ---------- Descarga segura ----------
+   El enlace lo escribe cualquiera, así que nunca se conecta a redes internas. La dirección
+   se comprueba al conectar, también en cada redirección. */
+const internas = new net.BlockList();
+for (const [ip, bits] of [['0.0.0.0', 8], ['10.0.0.0', 8], ['100.64.0.0', 10], ['127.0.0.0', 8], ['169.254.0.0', 16],
+  ['172.16.0.0', 12], ['192.0.0.0', 24], ['192.0.2.0', 24], ['192.88.99.0', 24], ['192.168.0.0', 16], ['198.18.0.0', 15],
+  ['198.51.100.0', 24], ['203.0.113.0', 24], ['224.0.0.0', 4], ['240.0.0.0', 4]]) internas.addSubnet(ip, bits, 'ipv4');
+const publicas6 = new net.BlockList();
+publicas6.addSubnet('2000::', 3, 'ipv6');
+const reservadas6 = new net.BlockList();
+for (const [ip, bits] of [['2001::', 23], ['2001:db8::', 32], ['2002::', 16]]) reservadas6.addSubnet(ip, bits, 'ipv6');
+
+export const esPublica = ip => net.isIPv4(ip) ? !internas.check(ip, 'ipv4')
+  : net.isIPv6(ip) && publicas6.check(ip, 'ipv6') && !reservadas6.check(ip, 'ipv6');
+
+function resolver(nombre, opciones, listo) {
+  dns.lookup(nombre, { ...opciones, all: true }, (error, ips) => {
+    if (error) return listo(error);
+    if (!ips.length || !ips.every(x => esPublica(x.address))) return listo(new Error('Dirección no permitida'));
+    if (opciones.all) listo(null, ips); else listo(null, ips[0].address, ips[0].family);
+  });
+}
+
+function comprobar(url) {
+  if (!/^https?:$/.test(url.protocol) || url.port || url.username || url.password) throw new Error('Enlace no permitido');
+  const host = url.hostname.replace(/^\[|\]$/g, '');
+  if (net.isIP(host) ? !esPublica(host) : !host.includes('.')) throw new Error('Dirección no permitida');
+}
+
+async function descargar(direccion, { limite, cortar = false, acepta, senal, agente }) {
+  let url = new URL(direccion);
+  for (let salto = 0; salto < 6; salto++) {
+    comprobar(url);
+    const res = await new Promise((bien, mal) => {
+      (url.protocol === 'https:' ? https : http).get(url, {
+        lookup: resolver, agent: agente, signal: senal,
+        headers: {
+          'User-Agent': 'Mozilla/5.0 (compatible; LinkPreview/1.0)',
+          Accept: acepta, 'Accept-Language': 'es-ES,es;q=0.9,en;q=0.6', 'Accept-Encoding': 'gzip, br',
+        },
+      }, bien).on('error', mal);
+    });
+    if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
+      res.destroy();
+      url = new URL(res.headers.location, url);
+      continue;
+    }
+    if (res.statusCode !== 200) { res.destroy(); throw new Error(`La tienda responde ${res.statusCode}`); }
+    const abrir = { gzip: zlib.createGunzip, br: zlib.createBrotliDecompress }[res.headers['content-encoding']];
+    const flujo = abrir ? res.pipe(abrir()) : res;
+    if (abrir) res.on('error', e => flujo.destroy(e));
+    const trozos = [];
+    let total = 0;
+    for await (const t of flujo) {
+      trozos.push(t);
+      total += t.length;
+      if (total > limite) {
+        if (!cortar) { res.destroy(); throw new Error('La imagen pesa demasiado'); }
+        break; // de una página basta con el principio
+      }
+    }
+    res.destroy();
+    return { url, tipo: (res.headers['content-type'] ?? '').split(';')[0].trim().toLowerCase(), datos: Buffer.concat(trozos) };
+  }
+  throw new Error('Demasiadas redirecciones');
+}
+
+/* ---------- Buscar la foto en la página ---------- */
+const entidades = t => t.replace(/&amp;/g, '&').replace(/&#x2f;/gi, '/').replace(/&#0?38;/g, '&').replace(/&quot;/g, '"');
+
+function atributos(etiqueta) {
+  const a = {};
+  for (const m of etiqueta.matchAll(/([a-z][\w:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi)) {
+    a[m[1].toLowerCase()] ??= entidades(m[2] ?? m[3] ?? m[4]);
+  }
+  return a;
+}
+
+const imagenDe = x => typeof x === 'string' ? x : Array.isArray(x) ? imagenDe(x[0]) : x?.url ?? x?.contentUrl;
+
+function productos(nodo, fondo = 0) {
+  if (!nodo || typeof nodo !== 'object' || fondo > 6) return [];
+  if (Array.isArray(nodo)) return nodo.flatMap(x => productos(x, fondo + 1));
+  const propio = [nodo['@type']].flat().some(t => /^(Product|ProductGroup|Book)$/.test(t)) ? [imagenDe(nodo.image)] : [];
+  return [...propio, ...['@graph', 'mainEntity', 'hasVariant', 'itemListElement'].flatMap(k => productos(nodo[k], fondo + 1))];
+}
+
+export function candidatas(html, base) {
+  const halladas = [];
+  for (const m of html.matchAll(/<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
+    try { halladas.push(...productos(JSON.parse(m[1].trim()))); } catch { /* datos mal escritos */ }
+  }
+  // Amazon no publica etiquetas estándar
+  const amazon = html.match(/data-old-hires="(https:[^"]+)"/)?.[1] ?? html.match(/"(?:hiRes|large)":"(https:[^"]+)"/)?.[1];
+  if (amazon) halladas.push(entidades(amazon));
+  const metas = {};
+  for (const [etiqueta] of html.matchAll(/<(?:meta|link|img)\b[^>]*>/gi)) {
+    const a = atributos(etiqueta);
+    const clave = (a.property ?? a.name ?? a.itemprop ?? a.rel ?? '').toLowerCase();
+    metas[clave] ??= a.content ?? a.href ?? a.src;
+  }
+  halladas.push(...['og:image:secure_url', 'og:image', 'og:image:url', 'twitter:image', 'twitter:image:src', 'image', 'image_src'].map(k => metas[k]));
+  const unicas = new Set();
+  for (const h of halladas) {
+    if (typeof h !== 'string' || !h.trim()) continue;
+    try { unicas.add(new URL(h.trim(), base).href); } catch { /* dirección mal escrita */ }
+  }
+  return [...unicas].slice(0, 4);
+}
+
+export async function buscarFoto(enlace, opciones = {}) {
+  const senal = AbortSignal.timeout(15000);
+  const traer = async u => {
+    const r = await descargar(u, { limite: LIMITE_IMAGEN, acepta: 'image/webp,image/jpeg,image/png,image/*;q=0.8', senal, ...opciones });
+    if (!TIPOS_IMAGEN.test(r.tipo) || r.datos.length < 1000) throw new Error('No es una foto');
+    return r;
+  };
+  let lista = [];
+  let fallo = 'La página no indica ninguna foto';
+  let final = enlace;
+  try {
+    const p = await descargar(enlace, { limite: LIMITE_PAGINA, cortar: true, acepta: 'text/html,application/xhtml+xml,image/*;q=0.8', senal, ...opciones });
+    final = p.url.href;
+    if (p.tipo.startsWith('image/')) lista = [final];
+    else lista = candidatas(p.datos.toString('utf8'), p.url);
+  } catch (e) { fallo = e.message; }
+  // Si Amazon no deja leer la página, muchos productos tienen la foto en una dirección fija
+  const asin = /(^|\.)amazon\./.test(new URL(final).hostname) && final.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})(?=[/?#]|$)/)?.[1];
+  if (asin) lista.push(`https://images-na.ssl-images-amazon.com/images/P/${asin}.01._SCLZZZZZZZ_.jpg`);
+  for (const u of lista) {
+    try { return await traer(u); } catch (e) { fallo = e.message; }
+  }
+  throw new Error(fallo);
+}
+
+const error = (estado, texto) => Response.json({ error: texto }, { status: estado });
+
+export async function POST(peticion) {
+  // Solo para esta web: que no se use como servicio de descargas desde otras páginas
+  const origen = peticion.headers.get('origin');
+  const host = peticion.headers.get('x-forwarded-host') ?? peticion.headers.get('host');
+  if (!origen || !URL.canParse(origen) || new URL(origen).host !== host) return error(403, 'No permitido');
+  let enlace;
+  try { ({ enlace } = await peticion.json()); } catch { /* se rechaza abajo */ }
+  if (typeof enlace !== 'string' || enlace.length > 2000 || !URL.canParse(enlace)) return error(400, 'Enlace no válido');
+  try {
+    const foto = await buscarFoto(enlace);
+    return new Response(foto.datos, {
+      headers: { 'Content-Type': foto.tipo, 'X-Content-Type-Options': 'nosniff', 'Content-Security-Policy': "default-src 'none'", 'Cache-Control': 'no-store' },
+    });
+  } catch (e) {
+    console.warn('foto', new URL(enlace).hostname, e.message);
+    return error(422, 'No se ha encontrado la foto');
+  }
+}

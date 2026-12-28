@@ -1,0 +1,48 @@
+// Textos legales. "## " marca un apartado; el resto son párrafos.
+import { RESPONSABLE, CONTACTO } from './config.js';
+
+const ACTUALIZADO = 'Última actualización: 28 de diciembre de 2026.';
+const quien = RESPONSABLE ? `El responsable de esta web es ${RESPONSABLE}.` : '';
+const escribir = CONTACTO ? `Puedes escribir a ${CONTACTO}.` : '';
+
+export const condiciones = `
+${ACTUALIZADO}
+## Qué es Starwished
+Una web gratuita para crear listas de deseos y cartas a los Reyes Magos y compartirlas con un enlace. ${quien} ${escribir}
+Al crear una lista aceptas estas condiciones.
+## Tu lista y tus enlaces
+Cada lista tiene un enlace privado, para editarla, y otro para compartirla. Quien tenga un enlace puede usarlo, así que guarda bien el privado: no se puede recuperar.
+Eres responsable de lo que añades. No publiques contenido ilegal, ofensivo o que no tengas derecho a usar, ni datos personales de otras personas sin su permiso.
+Podemos retirar las listas que incumplan estas condiciones o que pongan en riesgo el servicio.
+## Tiendas y productos
+Los enlaces llevan a tiendas ajenas a Starwished. No vendemos nada ni respondemos de sus precios, su disponibilidad, sus envíos o sus devoluciones.
+Los nombres, las marcas y las fotos de los productos pertenecen a sus dueños y solo se muestran para identificar cada regalo. Si eres titular de alguno y quieres que se retire, dínoslo.
+## Menores
+Si tienes menos de 14 años, crea tu lista con tu madre, tu padre o quien te cuide.
+## Disponibilidad
+Starwished se ofrece tal como está. Intentamos que funcione siempre, pero puede haber fallos, cortes o cambios, y el servicio podría cerrar. No lo uses como única copia de algo importante.
+Nada de esto limita los derechos que la ley te reconoce como consumidor. Se aplica la ley española.
+`;
+
+export const privacidad = `
+${ACTUALIZADO}
+## Quién trata tus datos
+${quien} ${escribir}
+## Qué datos guardamos
+Lo que escribes en tu lista: el nombre que pones, los regalos, sus enlaces, sus detalles y sus fotos, junto con la fecha en que los añades. No pedimos correo, contraseña ni teléfono. Puedes usar un apodo.
+Las fotos que subes se reducen en tu dispositivo antes de enviarse, y así pierden datos ocultos como la ubicación.
+Además, los proveedores que alojan la web pueden registrar datos técnicos, como la dirección IP, por seguridad.
+## Para qué los usamos
+Solo para prestar el servicio que pides: guardar tu lista y mostrarla a quien tenga su enlace. No los vendemos, no hacemos publicidad y no te seguimos por internet.
+## Quién puede verlos
+Cualquier persona que tenga el enlace o el código de tu lista. No aparece en ningún listado público.
+También los tratan, por encargo nuestro, los proveedores que hacen funcionar la web: Vercel (alojamiento) y Supabase (base de datos). Pueden tratar datos fuera del Espacio Económico Europeo con las garantías que exige la ley.
+Si pones el enlace de una tienda, nuestro servidor la visita para buscar la foto, sin enviarle tus datos. Si pegas la dirección de una imagen, el navegador de quien vea la lista la carga desde esa otra web, que recibirá su dirección IP.
+## Cookies
+No usamos cookies. Tu navegador guarda los enlaces de las listas que editas, para que las encuentres en la portada, y si ya has visto el tutorial. Esos datos no salen de tu dispositivo y puedes quitar las listas desde la portada.
+## Cuánto tiempo
+Hasta que borres el regalo o la lista. Al hacerlo se eliminan de la base de datos; las copias de seguridad de los proveedores pueden tardar un poco más en desaparecer.
+## Tus derechos
+Puedes cambiar o borrar tus datos con tu enlace privado. También puedes pedir acceso, rectificación, supresión, oposición, limitación o portabilidad. ${escribir}
+Si crees que no hemos atendido bien tu petición, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).
+`;

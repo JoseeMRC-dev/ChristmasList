@@ -2,16 +2,22 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>ChristmasList</title>
-<meta name="claude:search" content="Lista de deseos navideña para los Reyes Magos, con foto y nombre de cada regalo enlazados a la tienda. Cabecera ilustrada con los tres Reyes en camello siguiendo la estrella. Wishlist, carta a los Reyes, lista de regalos.">
+<title>Starwished: listas de deseos para compartir</title>
+<meta name="description" content="Crea tu lista de deseos o tu carta a los Reyes Magos, con foto y enlace a la tienda, y compártela con un solo enlace. Sin registrarse.">
+<meta property="og:title" content="Starwished">
+<meta property="og:description" content="Listas de deseos y de Reyes Magos para compartir con un solo enlace.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" sizes="48x48" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&display=swap">
+<link rel="preload" href="fuentes/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-<nav><a href="#inicio">Inicio</a><a href="#regalos">Mis regalos</a></nav>
-<header id="inicio">
+<nav><a class="marca" href="#/"><img src="favicon.svg" alt="">Starwished</a><a href="#/crear">Crear lista</a><a href="#/abrir">Abrir lista</a></nav>
+<header>
   <svg class="arte" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
       <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--cielo1)"/><stop offset=".85" stop-color="var(--cielo2)"/></linearGradient>
@@ -23,6 +29,7 @@
     <path fill="var(--duna3)" d="M0 560q300 60 620 10t580 10v60H0Z"/>
     <path fill="var(--fondo)" d="M0 612q340 40 660 4t540 8v16H0Z"/>
   </svg>
+  <!-- Reyes Magos: solo en las listas de Reyes -->
   <svg class="reyes" viewBox="12 -38 486 160" role="img" aria-label="Melchor, Gaspar y Baltasar en camello">
     <defs>
       <g id="camello" stroke-linecap="round" stroke-linejoin="round">
@@ -94,21 +101,41 @@
       <path fill="#b78cff" d="M90 18h12q5 5 3 11-2 5-9 5t-9-5q-2-6 3-11Z"/><path fill="var(--oro)" d="M90 14h12v4H90ZM93 9h6v5h-6ZM87 24h18v3H87Z"/>
     </g>
   </svg>
+  <!-- Caja de deseos: portada y listas de deseos -->
+  <svg class="caja" viewBox="0 0 480 236" aria-hidden="true">
+    <ellipse cx="240" cy="226" rx="150" ry="9" fill="#000" opacity=".35"/>
+    <path fill="var(--lila)" opacity=".18" d="M160 150 60 0h360L320 150Z"/>
+    <g transform="translate(104 48) rotate(-16 50 50)"><rect width="104" height="104" rx="14" fill="#fff"/><image href="img/auriculares.svg" x="6" y="6" width="92" height="92"/></g>
+    <g transform="translate(274 48) rotate(16 50 50)"><rect width="104" height="104" rx="14" fill="#fff"/><image href="img/libro.svg" x="6" y="6" width="92" height="92"/></g>
+    <g transform="translate(186 14)"><rect width="108" height="108" rx="14" fill="#fff"/><image href="img/camara.svg" x="6" y="6" width="96" height="96"/></g>
+    <path fill="#8f1431" d="M146 116h188v24H146Z"/>
+    <path fill="#d42a4c" d="M146 140h188v80q0 6-6 6H152q-6 0-6-6Z"/><path fill="#b51d3d" d="M284 140h50v80q0 6-6 6h-44Z"/>
+    <path fill="var(--oro)" d="M226 140h28v86h-28Z"/>
+    <path fill="#e8506e" d="M136 122h208q5 0 5 5v18q0 5-5 5H136q-5 0-5-5v-18q0-5 5-5Z"/><path fill="var(--oro)" d="M224 122h32v28h-32Z"/>
+  </svg>
   <div class="titular">
     <svg class="estrella" viewBox="0 0 320 320" aria-hidden="true">
-      <defs><radialGradient id="halo"><stop offset="0" stop-color="var(--lila)" stop-opacity=".6"/><stop offset="1" stop-color="var(--lila)" stop-opacity="0"/></radialGradient></defs>
+      <defs>
+        <radialGradient id="halo"><stop offset="0" stop-color="var(--lila)" stop-opacity=".6"/><stop offset="1" stop-color="var(--lila)" stop-opacity="0"/></radialGradient>
+        <linearGradient id="estela" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--lila)" stop-opacity="0"/><stop offset="1" stop-color="#fff"/></linearGradient>
+      </defs>
       <circle cx="160" cy="160" r="160" fill="url(#halo)"/>
-      <path fill="var(--astro)" d="M160 10q5 122 15 134 12 11 95 16-83 5-95 16-10 12-15 134-5-122-15-134-12-11-95-16 83-5 95-16 10-12 15-134Z"/>
+      <path class="guia" fill="var(--astro)" d="M160 10q5 122 15 134 12 11 95 16-83 5-95 16-10 12-15 134-5-122-15-134-12-11-95-16 83-5 95-16 10-12 15-134Z"/>
+      <g class="fugaz"><path fill="url(#estela)" d="M4 30 182 158l-16 26Z"/><path fill="var(--astro)" d="m192 118 14 36 38 2-30 24 10 37-32-21-32 21 10-37-30-24 38-2Z"/></g>
     </svg>
-    <h1>Mi carta a los Reyes Magos</h1>
-    <p id="cuenta">Esto es lo que me gustaría encontrar el 6 de enero.</p>
+    <h1 tabindex="-1">Tu lista de deseos en un solo enlace</h1>
+    <p id="texto"></p>
+    <div id="cuenta"></div>
+    <div id="botones"></div>
   </div>
 </header>
-<main>
-  <h2 id="regalos">Mis regalos</h2>
-  <ul id="lista"></ul>
-</main>
-<footer><p>Gracias, Melchor, Gaspar y Baltasar.</p><p>El agua para los camellos está en la ventana.</p></footer>
-<script src="app.js"></script>
+<main><noscript><p>Starwished necesita JavaScript para funcionar.</p></noscript></main>
+<footer>
+  <p>© <span id="año">2026</span> Starwished</p>
+  <p class="guiño solo-reyes">El agua para los camellos está en la ventana.</p><p class="guiño solo-deseos">Pide un deseo.</p>
+  <p class="legal"><button type="button" id="ver-tutorial">Tutorial</button><a href="#/condiciones">Condiciones</a><a href="#/privacidad">Privacidad</a></p>
+</footer>
+<p id="aviso" role="status"></p>
+<script type="module" src="app.js"></script>
 </body>
 </html>
