@@ -1,20 +1,20 @@
 <!DOCTYPE html>
-<html lang="es" data-paleta="ocaso">
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <title>ChristmasList</title>
 <meta name="claude:search" content="Lista de deseos navideña para los Reyes Magos, con foto y nombre de cada regalo enlazados a la tienda. Cabecera ilustrada con los tres Reyes en camello siguiendo la estrella. Wishlist, carta a los Reyes, lista de regalos.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Young+Serif&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
-<header>
+<nav><a href="#inicio">Inicio</a><a href="#regalos">Mis regalos</a></nav>
+<header id="inicio">
   <svg class="arte" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
       <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--cielo1)"/><stop offset=".85" stop-color="var(--cielo2)"/></linearGradient>
-      <radialGradient id="halo"><stop offset="0" stop-color="var(--astro)" stop-opacity=".55"/><stop offset="1" stop-color="var(--astro)" stop-opacity="0"/></radialGradient>
       <g id="camello" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
         <g fill="none" stroke-width="5"><path d="M40 66 35 88l3 24M50 68l3 22-5 22M74 68l-3 22 5 22M84 64l7 24-4 24"/><path stroke-width="2.5" d="M31 58q-8 8-4 21"/><path stroke-width="10" d="M82 62c18 8 22-6 22-26"/></g>
         <path stroke="none" d="M30 62c0-14 14-14 22-28 6-6 12-6 18 0 6 12 20 12 22 26 0 12-12 17-32 17S30 74 30 62Z"/>
@@ -24,21 +24,24 @@
     </defs>
     <path fill="url(#cielo)" d="M0 0h1200v640H0z"/>
     <g id="estrellas" fill="var(--astro)"></g>
-    <circle cx="905" cy="150" r="210" fill="url(#halo)"/>
-    <path fill="var(--astro)" d="M905 20q5 105 16 116 12 11 84 14-72 3-84 14-11 11-16 196-5-185-16-196-12-11-84-14 72-3 84-14 11-11 16-116Z"/>
     <path fill="var(--duna1)" d="M0 455q210-95 430-30t420-20 350-10v245H0Z"/>
     <path fill="var(--duna2)" d="M0 530q260-20 520-52t680 22v140H0Z"/>
-    <g color="var(--duna4)"><use href="#camello" transform="translate(500 372)"/><use href="#camello" transform="translate(655 374)"/><use href="#camello" transform="translate(810 384)"/></g>
+    <g class="reyes" color="var(--duna4)"><use href="#camello" transform="translate(385 390)"/><use href="#camello" transform="translate(540 376)"/><use href="#camello" transform="translate(695 372)"/></g>
     <path fill="var(--duna3)" d="M0 560q300 60 620 10t580 10v60H0Z"/>
     <path fill="var(--fondo)" d="M0 612q340 40 660 4t540 8v16H0Z"/>
   </svg>
   <div class="titular">
+    <svg class="estrella" viewBox="0 0 320 320" aria-hidden="true">
+      <defs><radialGradient id="halo"><stop offset="0" stop-color="var(--lila)" stop-opacity=".6"/><stop offset="1" stop-color="var(--lila)" stop-opacity="0"/></radialGradient></defs>
+      <circle cx="160" cy="160" r="160" fill="url(#halo)"/>
+      <path fill="var(--astro)" d="M160 10q5 122 15 134 12 11 95 16-83 5-95 16-10 12-15 134-5-122-15-134-12-11-95-16 83-5 95-16 10-12 15-134Z"/>
+    </svg>
     <h1>Mi carta a los Reyes Magos</h1>
     <p id="cuenta">Esto es lo que me gustaría encontrar el 6 de enero.</p>
   </div>
 </header>
 <main>
-  <h2>Mis regalos</h2>
+  <h2 id="regalos">Mis regalos</h2>
   <ul id="lista"></ul>
 </main>
 <footer><p>Gracias, Melchor, Gaspar y Baltasar.</p><p>El agua para los camellos está en la ventana.</p></footer>

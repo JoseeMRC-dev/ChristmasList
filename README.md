@@ -18,4 +18,4 @@ Edita `regalos.json` y añade una línea:
 
 ## Colores
 
-La paleta se elige en la etiqueta `<html>` de `index.html`: `data-paleta="ocaso"`, `"oasis"` o `"helada"`.
+Los colores y la letra siguen el estilo del portfolio. Se cambian en las primeras líneas de `estilos.css`.

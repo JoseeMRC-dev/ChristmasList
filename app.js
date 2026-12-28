@@ -51,7 +51,7 @@
   // Estrellas de la cabecera
   const azar = n => { const x = Math.sin(n * 127.1) * 43758.5; return x - Math.floor(x); };
   document.getElementById('estrellas').innerHTML = Array.from({ length: 90 }, (_, i) => [azar(i + 1) * 1200, azar(i + 99) * 370, i])
-    .filter(([x, y]) => x > 520 || y > 260) // sin estrellas detrás del título
+    .filter(([x, y]) => x < 210 || x > 990 || y > 350) // sin estrellas detrás del título
     .map(([x, y, i]) =>
     `<circle cx="${x}" cy="${y}" r="${.8 + azar(i + 200) * 1.7}" opacity="${.4 + azar(i + 300) * .6}"/>`).join('');
 }
