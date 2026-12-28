@@ -1,0 +1,83 @@
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.nombre{font-family:var(--letra);line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,4vw,40px);margin-bottom:28px}
+p{margin:0}
+header{position:relative;overflow:hidden}
+.arte,.lazo{display:none}
+main{max-width:1240px;margin:auto;padding:clamp(36px,5vw,72px) max(5vw,16px)}
+ul{list-style:none;margin:0;padding:0;display:grid}
+li a{color:inherit;text-decoration:none;display:block;height:100%}
+a:focus-visible,button:focus-visible{outline:3px solid var(--acento);outline-offset:4px}
+.foto{display:block;overflow:hidden;background:var(--marco)}
+.foto img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+a:hover img{transform:scale(1.05)}
+.nombre{display:block;font-size:clamp(18px,2.2vw,24px);line-height:1.15}
+a:hover .nombre{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.tienda{display:block;font-size:14px;margin-top:4px}
+footer{background:var(--pie);color:var(--pietinta);padding:40px max(5vw,16px);display:flex;flex-wrap:wrap;gap:4px 32px;justify-content:space-between}
+@media(prefers-reduced-motion:reduce){.foto img{transition:none}}
+
+/* ---------- Diseño 1: noche de Reyes ---------- */
+[data-diseno=noche]{color-scheme:dark;--letra:"Young Serif",Georgia,serif}
+[data-diseno=noche] .arte.noche{display:block;position:absolute;inset:0;width:100%;height:100%}
+[data-diseno=noche] header{min-height:clamp(520px,58vw,720px)}
+[data-diseno=noche] .titular{position:relative;max-width:1240px;margin:auto;padding:clamp(36px,6vw,88px) max(5vw,16px)}
+[data-diseno=noche] h1{font-size:clamp(36px,5.4vw,68px);max-width:9.5em}
+[data-diseno=noche] #cuenta{font-size:18px;margin-top:16px;max-width:19em}
+[data-diseno=noche] ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:48px clamp(16px,3vw,40px)}
+[data-diseno=noche] .foto{aspect-ratio:4/5;border-radius:999px 999px 14px 14px;margin-bottom:16px}
+[data-diseno=noche] li{text-align:center}
+[data-diseno=noche] .tienda{color:var(--acento)}
+@media(max-width:640px){[data-diseno=noche] ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 16px}[data-diseno=noche] .arte.noche{inset:0 0 0 -244px;width:calc(100% + 244px)}}
+[data-paleta=ocaso]{--fondo:#2a1238;--tinta:#fff1ea;--acento:#ffa98f;--marco:#f6cdbd;--pie:#1d0b28;--pietinta:#fff1ea;--cielo1:#35154c;--cielo2:#f0806a;--astro:#fff0cf;--duna1:#a8456a;--duna2:#76305f;--duna3:#4a1d4c;--duna4:#2a1238;--manto:#ffa98f}
+[data-paleta=oasis]{--fondo:#06302f;--tinta:#effaf3;--acento:#f2c879;--marco:#cfe6d8;--pie:#042120;--pietinta:#effaf3;--cielo1:#05383d;--cielo2:#5fb7a0;--astro:#fff3c9;--duna1:#2e8a7c;--duna2:#17635d;--duna3:#0c4644;--duna4:#04211f;--manto:#e0694a}
+[data-paleta=helada]{--fondo:#171f55;--tinta:#f2f5ff;--acento:#b9d0ff;--marco:#d5dffa;--pie:#0f1540;--pietinta:#f2f5ff;--cielo1:#1b2468;--cielo2:#a9b8f5;--astro:#fff;--duna1:#7484d8;--duna2:#4a59b4;--duna3:#2b3786;--duna4:#121944;--manto:#ff7d9c}
+
+/* ---------- Diseño 2: roscón ---------- */
+[data-diseno=roscon]{color-scheme:light;--letra:Fredoka,"Trebuchet MS",sans-serif}
+[data-diseno=roscon] header{background:var(--cabecera);color:var(--cabtinta);min-height:clamp(420px,46vw,600px);display:grid;align-items:center}
+[data-diseno=roscon] .arte.roscon{display:block;position:absolute;width:clamp(420px,56vw,760px);right:-7vw;top:50%;transform:translateY(-50%)}
+[data-diseno=roscon] .titular{position:relative;width:100%;max-width:1240px;margin:auto;padding:40px max(5vw,16px)}
+[data-diseno=roscon] h1{font-size:clamp(40px,6vw,76px);font-weight:600;max-width:6.5em}
+[data-diseno=roscon] #cuenta{font-size:18px;margin-top:16px;max-width:17em}
+[data-diseno=roscon] h2,[data-diseno=roscon] .nombre{font-weight:600}
+[data-diseno=roscon] ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px)}
+[data-diseno=roscon] li a{border-radius:32px;padding:12px 12px 22px;background:var(--c1);color:var(--t1)}
+[data-diseno=roscon] li:nth-child(4n+2) a{background:var(--c2);color:var(--t2)}
+[data-diseno=roscon] li:nth-child(4n+3) a{background:var(--c3);color:var(--t3)}
+[data-diseno=roscon] li:nth-child(4n) a{background:var(--c4);color:var(--t4)}
+[data-diseno=roscon] .foto{aspect-ratio:1;border-radius:22px;margin-bottom:16px;background:#fff}
+[data-diseno=roscon] :is(.nombre,.tienda){padding-inline:8px}
+@media(max-width:640px){
+  [data-diseno=roscon] ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-diseno=roscon] li a{border-radius:24px;padding:8px 8px 18px}[data-diseno=roscon] .foto{border-radius:17px}
+  [data-diseno=roscon] header{min-height:600px;align-items:start}
+  [data-diseno=roscon] .arte.roscon{top:auto;bottom:-130px;right:-60px;transform:none}[data-diseno=roscon] .titular{margin-block:0}
+}
+[data-paleta=guinda]{--fondo:#fff;--tinta:#3a0d14;--acento:#f4b51e;--acento2:#c98500;--sombra:#a60f29;--cabecera:#d3183a;--cabtinta:#fff;--pie:#d3183a;--pietinta:#fff;--c1:#ffd9dd;--t1:#5c0a1a;--c2:#d3183a;--t2:#fff;--c3:#ffe3a1;--t3:#4b2c00;--c4:#1d6b45;--t4:#fff}
+[data-paleta=naranja]{--fondo:#fff;--tinta:#3b1c00;--acento:#e23d5b;--acento2:#a81f3b;--sombra:#e08600;--cabecera:#ffae2b;--cabtinta:#3b1c00;--pie:#3b1c00;--pietinta:#fff;--c1:#ffe2b0;--t1:#3b1c00;--c2:#ffae2b;--t2:#3b1c00;--c3:#ffd0d6;--t3:#5a0f20;--c4:#b52443;--t4:#fff}
+[data-paleta=pistacho]{--fondo:#fff;--tinta:#10331f;--acento:#ff5d73;--acento2:#c92f48;--sombra:#7fb87d;--cabecera:#aedda6;--cabtinta:#10331f;--pie:#14522f;--pietinta:#fff;--c1:#d6efd0;--t1:#10331f;--c2:#ffd3d6;--t2:#5b1220;--c3:#14522f;--t3:#fff;--c4:#ffe59a;--t4:#3f2c00}
+
+/* ---------- Diseño 3: papel de regalo ---------- */
+[data-diseno=papel]{--letra:"Big Shoulders Display",Impact,sans-serif}
+[data-diseno=papel] header{min-height:clamp(480px,50vw,640px);display:grid;place-items:center;padding:110px 16px 56px}
+[data-diseno=papel] .arte.papel{display:block;position:absolute;inset:0;width:100%;height:100%}
+[data-diseno=papel] header::before{content:"";z-index:1;position:absolute;inset:0 auto;left:50%;width:clamp(48px,7vw,84px);transform:translateX(-50%);background:var(--cinta)}
+[data-diseno=papel] .lazo{display:block;position:absolute;z-index:2;top:22px;left:50%;width:clamp(200px,24vw,290px);transform:translateX(-50%)}
+[data-diseno=papel] .titular{position:relative;z-index:1;background:var(--fondo);padding:clamp(56px,6vw,84px) clamp(20px,5vw,72px) clamp(28px,4vw,48px);border-radius:10px;text-align:center;max-width:780px}
+[data-diseno=papel] h1{font-size:clamp(46px,7.4vw,96px);line-height:.95;font-weight:800}
+[data-diseno=papel] #cuenta{font-size:18px;margin-top:16px}
+[data-diseno=papel] h2{font-size:clamp(34px,5vw,56px)}
+[data-diseno=papel] li{border-top:2px solid var(--tinta)}
+[data-diseno=papel] li:last-child{border-bottom:2px solid var(--tinta)}
+[data-diseno=papel] li a{display:grid;grid-template:"n f" 1fr "t f" auto/minmax(0,1fr) clamp(130px,26vw,320px);gap:0 24px;padding-block:18px}
+[data-diseno=papel] .foto{grid-area:f;aspect-ratio:4/3;border-radius:6px}
+[data-diseno=papel] .nombre{grid-area:n;font-size:clamp(30px,6.4vw,80px);line-height:.98;font-weight:800}
+[data-diseno=papel] .tienda{grid-area:t;font-size:16px}
+[data-diseno=papel] a:hover .nombre{color:var(--fuerte);text-decoration:none}
+@media(max-width:640px){[data-diseno=papel] .foto{aspect-ratio:1}}
+[data-paleta=lacre]{color-scheme:light;--fondo:#fff;--tinta:#27090c;--fuerte:#c4122f;--acento:#ffd7d2;--marco:#f9dcd9;--papel:#c4122f;--dibujo:#fff;--dibujo2:#8d0a20;--cinta:#17573a;--cinta2:#0e3d28;--pie:#c4122f;--pietinta:#fff}
+[data-paleta=abeto]{color-scheme:dark;--fondo:#0f3d2a;--tinta:#f3fbea;--fuerte:#ff9d8a;--acento:#ff8571;--marco:#cfe5cf;--papel:#1b6243;--dibujo:#d9f0c9;--dibujo2:#0f3d2a;--cinta:#e6432f;--cinta2:#ab2919;--pie:#e6432f;--pietinta:#210500}
+[data-paleta=nieve]{color-scheme:light;--fondo:#fff;--tinta:#101a4a;--fuerte:#2541d6;--acento:#fff;--marco:#dbe6ff;--papel:#8fb8ff;--dibujo:#2541d6;--dibujo2:#dcebff;--cinta:#ff5c8a;--cinta2:#cf2f60;--pie:#2541d6;--pietinta:#fff}
