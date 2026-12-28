@@ -93,32 +93,75 @@ const recuerdo = {
 
 /* ---------- Cabecera ---------- */
 
-function diasParaReyes() {
-  const hoy = new Date();
-  const dia = Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate());
-  let reyes = Date.UTC(hoy.getFullYear(), 0, 6);
-  if (reyes < dia) reyes = Date.UTC(hoy.getFullYear() + 1, 0, 6);
-  const n = Math.round((reyes - dia) / 864e5);
-  return n === 0 ? '¡Hoy es el día de Reyes!' : n === 1 ? 'Los Reyes llegan esta noche' : `Faltan ${n} días para que lleguen`;
+/* Reyes Magos: todo sale de la fecha del dispositivo, así que cambia solo cada año.
+   - La cuenta atrás apunta siempre al próximo 6 de enero a las 00:00.
+   - El año de la lista es el de esa Navidad (la de los Reyes del 6 de enero de 2027 es 2026)
+     y pasa al siguiente el 7 de enero. */
+function reyes(ahora = new Date()) {
+  const a = ahora.getFullYear(), m = ahora.getMonth(), d = ahora.getDate();
+  const enEnero = n => m === 0 && d === n;
+  const antes = m === 0 && d < 6;
+  const llegada = antes ? a : a + 1;
+  // Se resta con la hora del reloj para que los cambios de hora no descuadren las horas
+  const reloj = Date.UTC(a, m, d, ahora.getHours(), ahora.getMinutes(), ahora.getSeconds());
+  const s = (Date.UTC(llegada, 0, 6) - reloj) / 1000;
+  return {
+    llegada,
+    lista: antes || enEnero(6) ? a - 1 : a,
+    frase: enEnero(6) ? '¡Hoy es el día de Reyes! Para los próximos faltan'
+      : enEnero(5) ? '¡Los Reyes llegan esta noche!' : 'Los Reyes Magos llegan en',
+    partes: [[Math.floor(s / 86400), 'día', 'días'], [Math.floor(s / 3600) % 24, 'hora', 'horas'],
+      [Math.floor(s / 60) % 60, 'minuto', 'minutos'], [s % 60, 'segundo', 'segundos']],
+  };
 }
 
+const poner = (e, texto) => { if (e.textContent !== texto) e.textContent = texto; };
+let latido;
+
+function cuentaAtras(alCambiarDeAño) {
+  const frase = h('p', { class: 'frase' });
+  const fecha = h('p', { class: 'fecha' });
+  const cajas = [0, 1, 2, 3].map(() => h('div', {}, h('strong'), h('span')));
+  $('#cuenta').replaceChildren(frase, h('div', { class: 'reloj', role: 'timer', 'aria-label': 'Cuenta atrás hasta el día de Reyes' }, cajas), fecha);
+  let lista = reyes().lista;
+  const latir = () => {
+    const r = reyes();
+    poner(frase, r.frase);
+    poner(fecha, `6 de enero de ${r.llegada}`);
+    r.partes.forEach(([n, uno, varios], i) => {
+      poner(cajas[i].firstChild, i ? String(n).padStart(2, '0') : String(n));
+      poner(cajas[i].lastChild, n === 1 ? uno : varios);
+    });
+    if (r.lista !== lista) { lista = r.lista; alCambiarDeAño(); }
+    latido = setTimeout(latir, 1000 - Date.now() % 1000);
+  };
+  latir();
+}
+
+// "titulo" puede ser una función, para los títulos que llevan el año
 function cabecera({ vista, tipo = 'deseos', titulo, texto = '', cuenta = false, botones = [] }) {
+  const titular = () => {
+    const t = typeof titulo === 'function' ? titulo() : titulo;
+    $('h1').textContent = t;
+    document.title = vista === 'inicio' ? 'Deseario: listas de deseos para compartir' : `${t} · Deseario`;
+  };
   document.body.dataset.vista = vista;
   document.body.dataset.tipo = tipo;
-  $('h1').textContent = titulo;
+  titular();
   $('#texto').textContent = texto;
-  $('#cuenta').textContent = cuenta ? diasParaReyes() : '';
   $('#botones').replaceChildren(...botones);
-  document.title = vista === 'inicio' ? 'Deseario: listas de deseos para compartir' : `${titulo} · Deseario`;
+  clearTimeout(latido);
+  $('#cuenta').replaceChildren();
+  if (cuenta) cuentaAtras(titular);
 }
 
 /* ---------- Vistas ---------- */
 
 const TIPOS = {
   deseos: { nombre: 'Lista de deseos', texto: 'Para cumpleaños, bodas, Navidad o porque sí.', dibujo: SIN_FOTO },
-  reyes: { nombre: 'Lista de Reyes Magos', texto: 'Tu carta a Melchor, Gaspar y Baltasar.', dibujo: 'img/corona.svg' },
+  reyes: { get nombre() { return `Lista de Reyes Magos ${reyes().lista}`; }, texto: 'Tu carta a Melchor, Gaspar y Baltasar.', dibujo: 'img/corona.svg' },
 };
-const tituloLista = l => l.tipo === 'reyes' ? `La carta de ${l.nombre} a los Reyes Magos` : `La lista de deseos de ${l.nombre}`;
+const tituloLista = l => l.tipo === 'reyes' ? `La carta de ${l.nombre} a los Reyes Magos ${reyes().lista}` : `La lista de deseos de ${l.nombre}`;
 
 function inicio() {
   cabecera({
@@ -220,7 +263,7 @@ const vacia = (...hijos) => h('div', { class: 'vacia' }, h('img', { src: SIN_FOT
 async function ver(codigo) {
   const l = await api.verLista(codigo);
   return () => {
-    cabecera({ vista: 'lista', tipo: l.tipo, titulo: tituloLista(l), cuenta: l.tipo === 'reyes' });
+    cabecera({ vista: 'lista', tipo: l.tipo, titulo: () => tituloLista(l), cuenta: l.tipo === 'reyes' });
     main.replaceChildren(
       h('h2', {}, 'Regalos'),
       l.regalos.length ? h('ul', { class: 'regalos' }, l.regalos.map(r => tarjeta(r)))
@@ -245,7 +288,7 @@ async function editar(codigo) {
 
     const pintar = () => {
       cabecera({
-        vista: 'lista', tipo: l.tipo, titulo: tituloLista(l), cuenta: l.tipo === 'reyes',
+        vista: 'lista', tipo: l.tipo, titulo: () => tituloLista(l), cuenta: l.tipo === 'reyes',
         botones: [
           h('button', { type: 'button', class: 'boton', onclick: nuevo }, 'Añadir regalo'),
           h('button', { type: 'button', class: 'boton suave', onclick: compartir }, 'Compartir'),

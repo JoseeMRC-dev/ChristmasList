@@ -29,7 +29,13 @@ h1{font-size:clamp(32px,4.6vw,54px);font-weight:700;max-width:18em;overflow-wrap
 #texto{margin-top:14px;font-size:clamp(17px,1.6vw,20px);max-width:34em;opacity:.88;text-wrap:balance}
 #botones{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:24px}
 :is(#texto,#cuenta,#botones):empty{display:none}
-#cuenta{margin-top:18px;background:var(--verde);color:#000;font-weight:600;font-size:15px;padding:6px 16px;border-radius:8px}
+#cuenta{margin-top:20px}
+.frase{font-weight:600;font-size:17px}
+.reloj{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;width:min(400px,calc(100vw - 32px));margin:12px auto 10px}
+.reloj div{background:var(--verde);color:#04140a;border-radius:12px;padding:10px 4px 8px}
+.reloj strong{display:block;font-size:clamp(28px,3.4vw,36px);line-height:1;font-variant-numeric:tabular-nums}
+.reloj span{display:block;font-size:14px;margin-top:4px}
+.fecha{font-size:15px;opacity:.85}
 
 main{max-width:1120px;margin:auto;padding:clamp(24px,4vw,56px) 16px 80px}
 h2{font-size:clamp(24px,3vw,30px);font-weight:600;margin-bottom:28px}

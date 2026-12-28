@@ -7,6 +7,10 @@ Cada lista tiene dos enlaces:
 - **Para compartir** (`#/ver/CÓDIGO`): solo permite verla.
 - **Privado** (`#/editar/CÓDIGO`): permite añadir, editar y borrar. En la base de datos solo se guarda su huella, así que no se puede recuperar.
 
+## Año y cuenta atrás de Reyes
+
+Se calculan solos con la fecha del dispositivo (función `reyes()` de `app.js`). El año de la lista es el de esa Navidad: la de los Reyes del 6 de enero de 2027 es la 2026, y el 7 de enero pasa a 2027.
+
 ## Poner en marcha la base de datos
 
 1. Crea un proyecto en [Supabase](https://supabase.com/dashboard).
