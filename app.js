@@ -245,18 +245,32 @@ function abrir() {
     h('button', { type: 'submit', class: 'boton' }, 'Abrir lista')));
 }
 
-function tarjeta(r, acciones) {
+const nombreTienda = enlace => new URL(enlace).hostname.replace(/^www\./, '');
+
+function fotoDe(r) {
   const img = h('img', { alt: '', loading: 'lazy', referrerpolicy: 'no-referrer', onerror: () => { if (!img.src.endsWith(SIN_FOTO)) img.src = SIN_FOTO; } });
   img.src = r.foto || SIN_FOTO;
+  return img;
+}
+
+// La tienda no se puede mostrar dentro del modal: casi todas lo prohíben. Se enseña la ficha y un botón.
+function ficha(r) {
   const enlace = r.enlace && leerEnlace(r.enlace);
-  const contenido = [
-    h('span', { class: 'foto' }, img),
-    h('span', { class: 'nombre' }, r.nombre),
-    r.detalles && h('span', { class: 'detalles' }, r.detalles),
-    enlace && h('span', { class: 'tienda' }, new URL(enlace).hostname.replace(/^www\./, '')),
-  ];
+  dialogo(r.nombre, h('div', { class: 'ficha' },
+    fotoDe(r),
+    r.detalles && h('p', {}, r.detalles),
+    enlace ? h('a', { class: 'boton ancho', href: enlace, target: '_blank', rel: 'noopener noreferrer' }, `Ver en ${nombreTienda(enlace)}`)
+      : h('p', { class: 'ayuda' }, 'Este regalo no tiene enlace a ninguna tienda.')));
+}
+
+function tarjeta(r, acciones) {
+  const enlace = r.enlace && leerEnlace(r.enlace);
   return h('li', {},
-    enlace ? h('a', { href: enlace, target: '_blank', rel: 'noopener noreferrer' }, contenido) : h('div', {}, contenido),
+    h('button', { type: 'button', class: 'abrir', 'aria-haspopup': 'dialog', onclick: () => ficha(r) },
+      h('span', { class: 'foto' }, fotoDe(r)),
+      h('span', { class: 'nombre' }, r.nombre),
+      r.detalles && h('span', { class: 'detalles' }, r.detalles),
+      enlace && h('span', { class: 'tienda' }, nombreTienda(enlace))),
     acciones);
 }
 
@@ -519,6 +533,52 @@ function formularioRegalo(codigo, r, alGuardar) {
   poner(foto);
 }
 
+/* ---------- Tutorial ---------- */
+
+const PASOS = [
+  ['¡Te damos la bienvenida!', 'Aquí creas tu lista de deseos o tu carta a los Reyes Magos. Sin registrarte y gratis.', ['img/regalo.svg', 'img/corona.svg']],
+  ['Añade lo que te gustaría', 'Pega el enlace de la tienda y buscamos la foto por ti. Si esa tienda no la da, puedes subirla tú.', ['img/auriculares.svg', 'img/camara.svg']],
+  ['Comparte tu lista', 'Tendrás un enlace para enviar a los demás, que solo pueden verla, y otro privado para editarla. ¡Guárdalo bien!', ['img/compartir.svg']],
+];
+
+function tutorial() {
+  let paso = 0;
+  const dibujos = h('div', { class: 'dibujos' });
+  const texto = h('p', { 'aria-live': 'polite' });
+  const puntos = h('div', { class: 'puntos', role: 'img' }, PASOS.map(() => h('i')));
+  const atras = h('button', { type: 'button', class: 'boton suave', onclick: () => paso ? ir(paso - 1) : d.close() });
+  const seguir = h('button', { type: 'button', class: 'boton', onclick: () => {
+    if (paso < PASOS.length - 1) return ir(paso + 1);
+    d.close();
+    location.hash = '#/crear';
+  } });
+  const d = dialogo('Tutorial', dibujos, texto, puntos, h('div', { class: 'fila' }, atras, seguir));
+  d.classList.add('tutorial');
+  const ir = n => {
+    paso = n;
+    const [titulo, cuerpo, imagenes] = PASOS[n];
+    d.querySelector('h2').textContent = titulo;
+    texto.textContent = cuerpo;
+    dibujos.replaceChildren(...imagenes.map(src => h('img', { src, alt: '' })));
+    puntos.setAttribute('aria-label', `Paso ${n + 1} de ${PASOS.length}`);
+    [...puntos.children].forEach((x, i) => x.classList.toggle('actual', i === n));
+    atras.textContent = n ? 'Atrás' : 'Saltar';
+    seguir.textContent = n === PASOS.length - 1 ? 'Crear mi lista' : 'Siguiente';
+  };
+  ir(0);
+  seguir.focus();
+}
+
+// Solo la primera vez en este navegador. En incógnito no hay nada guardado, así que vuelve a salir.
+let tutorialVisto = false;
+function tutorialSiEsNuevo() {
+  try { tutorialVisto ||= localStorage.getItem('tutorial-visto') === '1'; } catch { /* sin almacenamiento */ }
+  if (tutorialVisto) return;
+  tutorialVisto = true;
+  try { localStorage.setItem('tutorial-visto', '1'); } catch { /* sin almacenamiento */ }
+  tutorial();
+}
+
 function documento(titulo, texto) {
   cabecera({ vista: 'formulario', titulo });
   main.replaceChildren(h('article', { class: 'panel documento' },
@@ -550,7 +610,7 @@ async function navegar(ev) {
         h('button', { type: 'button', class: 'boton', onclick: navegar }, 'Reintentar'),
         h('a', { class: 'boton suave', href: '#/abrir' }, 'Escribir otro código')] });
     }
-  } else inicio();
+  } else { inicio(); tutorialSiEsNuevo(); }
   if (ev && !document.querySelector('dialog')) $('h1').focus({ preventScroll: true });
 }
 
@@ -560,6 +620,7 @@ $('#estrellas').innerHTML = Array.from({ length: 90 }, (_, i) => [azar(i + 1) * 
   .filter(([x, y]) => x < 210 || x > 990)
   .map(([x, y, i]) => `<circle cx="${x}" cy="${y}" r="${.8 + azar(i + 200) * 1.7}" opacity="${.4 + azar(i + 300) * .6}"/>`).join('');
 
+$('#ver-tutorial').addEventListener('click', tutorial);
 $('#año').textContent = new Date().getFullYear();
 
 addEventListener('hashchange', navegar);

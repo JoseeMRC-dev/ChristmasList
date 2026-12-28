@@ -2,7 +2,7 @@
 import { RESPONSABLE, CONTACTO } from './config.js';
 
 const ACTUALIZADO = 'Última actualización: 28 de diciembre de 2026.';
-const quien = RESPONSABLE ? `El responsable de Starwished es ${RESPONSABLE}.` : '';
+const quien = RESPONSABLE ? `El responsable de esta web es ${RESPONSABLE}.` : '';
 const escribir = CONTACTO ? `Puedes escribir a ${CONTACTO}.` : '';
 
 export const condiciones = `
@@ -39,7 +39,7 @@ Cualquier persona que tenga el enlace o el código de tu lista. No aparece en ni
 También los tratan, por encargo nuestro, los proveedores que hacen funcionar la web: Vercel (alojamiento) y Supabase (base de datos). Pueden tratar datos fuera del Espacio Económico Europeo con las garantías que exige la ley.
 Si pones el enlace de una tienda, nuestro servidor la visita para buscar la foto, sin enviarle tus datos. Si pegas la dirección de una imagen, el navegador de quien vea la lista la carga desde esa otra web, que recibirá su dirección IP.
 ## Cookies
-No usamos cookies. Tu navegador guarda los enlaces de las listas que editas para que las encuentres en la portada. Puedes quitarlos desde ahí.
+No usamos cookies. Tu navegador guarda los enlaces de las listas que editas, para que las encuentres en la portada, y si ya has visto el tutorial. Esos datos no salen de tu dispositivo y puedes quitar las listas desde la portada.
 ## Cuánto tiempo
 Hasta que borres el regalo o la lista. Al hacerlo se eliminan de la base de datos; las copias de seguridad de los proveedores pueden tardar un poco más en desaparecer.
 ## Tus derechos
