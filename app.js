@@ -571,11 +571,26 @@ function documento(titulo, texto) {
     texto.split('\n').map(x => x.trim()).filter(Boolean).map(x => x.startsWith('## ') ? h('h2', {}, x.slice(3)) : h('p', {}, x))));
 }
 
+/* ---------- Visitas ---------- */
+
+// Vercel Web Analytics, sin cookies. Solo recibe el tipo de página (/ver, /editar…):
+// el código de la lista va en la dirección y nunca debe salir de aquí.
+const paginaSinCodigo = () => '/' + (location.hash.match(/^#\/(crear|abrir|ver|editar|condiciones|privacidad)\b/)?.[1] ?? '');
+if (location.hostname === 'www.starwished.com') {
+  window.va = (...datos) => { (window.vaq ??= []).push(datos); };
+  window.va('beforeSend', e => ({ ...e, url: location.origin + paginaSinCodigo() }));
+  const guion = h('script', { src: '/_vercel/insights/script.js' });
+  guion.dataset.disableAutoTrack = '1';
+  document.head.append(guion);
+}
+const contarVisita = () => window.va?.('pageview', { path: paginaSinCodigo() });
+
 /* ---------- Rutas: #/  #/crear  #/abrir  #/ver/CODIGO  #/editar/CODIGO  #/condiciones  #/privacidad ---------- */
 
 let turno = 0;
 async function navegar(ev) {
   const mio = ++turno;
+  contarVisita();
   document.querySelectorAll('dialog').forEach(d => d.close());
   scrollTo({ top: 0, behavior: 'instant' });
   const [vista, codigo = ''] = location.hash.replace(/^#\/?/, '').split('/');

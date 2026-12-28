@@ -33,13 +33,13 @@ Lo que escribes en tu lista: el nombre que pones, los regalos, sus enlaces, sus 
 Las fotos que subes se reducen en tu dispositivo antes de enviarse, y así pierden datos ocultos como la ubicación.
 Además, los proveedores que alojan la web pueden registrar datos técnicos, como la dirección IP, por seguridad.
 ## Para qué los usamos
-Solo para prestar el servicio que pides: guardar tu lista y mostrarla a quien tenga su enlace. No los vendemos, no hacemos publicidad y no te seguimos por internet.
+Solo para prestar el servicio que pides: guardar tu lista y mostrarla a quien tenga su enlace. No los vendemos, no hacemos publicidad y no te seguimos por internet. También contamos cuántas visitas recibe la web, de forma conjunta y sin identificar a nadie.
 ## Quién puede verlos
 Cualquier persona que tenga el enlace o el código de tu lista. No aparece en ningún listado público.
 También los tratan, por encargo nuestro, los proveedores que hacen funcionar la web: Vercel (alojamiento) y Supabase (base de datos). Pueden tratar datos fuera del Espacio Económico Europeo con las garantías que exige la ley.
 Si pones el enlace de una tienda, nuestro servidor la visita para buscar la foto, sin enviarle tus datos. Si pegas la dirección de una imagen, el navegador de quien vea la lista la carga desde esa otra web, que recibirá su dirección IP.
 ## Cookies
-No usamos cookies. Tu navegador guarda los enlaces de las listas que editas, para que las encuentres en la portada, y si ya has visto el tutorial. Esos datos no salen de tu dispositivo y puedes quitar las listas desde la portada.
+No usamos cookies. Para contar las visitas usamos Vercel Web Analytics, que funciona sin ellas: recibe el tipo de página, la web de la que vienes, el país y el tipo de dispositivo, pero nunca el código de tu lista. Tu navegador guarda los enlaces de las listas que editas, para que las encuentres en la portada, y si ya has visto el tutorial. Esos datos no salen de tu dispositivo y puedes quitar las listas desde la portada.
 ## Cuánto tiempo
 Hasta que borres el regalo o la lista. Al hacerlo se eliminan de la base de datos; las copias de seguridad de los proveedores pueden tardar un poco más en desaparecer.
 ## Tus derechos
