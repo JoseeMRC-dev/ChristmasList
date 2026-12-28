@@ -159,7 +159,7 @@ function cabecera({ vista, tipo = 'deseos', titulo, texto = '', cuenta = false, 
 /* ---------- Vistas ---------- */
 
 const TIPOS = {
-  deseos: { nombre: 'Lista de deseos', texto: 'Para cumpleaños, bodas, Navidad o porque sí.', dibujo: SIN_FOTO },
+  deseos: { nombre: 'Lista de deseos', texto: 'Para cumpleaños, bodas, Navidad o porque sí.', dibujo: 'img/corazon.svg' },
   reyes: { get nombre() { return `Lista de Reyes Magos ${reyes().lista}`; }, texto: 'Tu carta a Melchor, Gaspar y Baltasar.', dibujo: 'img/corona.svg' },
 };
 const tituloLista = l => l.tipo === 'reyes' ? `La carta de ${l.nombre} a los Reyes Magos ${reyes().lista}` : `La lista de deseos de ${l.nombre}`;
@@ -522,7 +522,7 @@ function formularioRegalo(codigo, r, alGuardar) {
 /* ---------- Tutorial ---------- */
 
 const PASOS = [
-  ['¡Te damos la bienvenida!', 'Aquí creas tu lista de deseos o tu carta a los Reyes Magos. Sin registrarte y gratis.', ['img/regalo.svg', 'img/corona.svg']],
+  ['¡Te damos la bienvenida!', 'Aquí creas tu lista de deseos o tu carta a los Reyes Magos. Sin registrarte y gratis.', ['img/corazon.svg', 'img/corona.svg']],
   ['Añade lo que te gustaría', 'Pega el enlace de la tienda y buscamos la foto por ti. Si esa tienda no la da, puedes subirla tú.', ['img/auriculares.svg', 'img/camara.svg']],
   ['Comparte tu lista', 'Tendrás un enlace para enviar a los demás, que solo pueden verla, y otro privado para editarla. ¡Guárdalo bien!', ['img/compartir.svg']],
 ];
