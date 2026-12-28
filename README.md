@@ -16,13 +16,6 @@ Edita `regalos.json` y añade una línea:
 
 `python3 -m http.server` y abre http://localhost:8000
 
-## Diseño
+## Colores
 
-El diseño y la paleta se fijan en la etiqueta `<html>` de `index.html` (`data-diseno`, `data-paleta`).
-`previa.js` añade la barra para compararlos: al elegir uno, borra ese archivo y su `<script>`.
-
-| Diseño | Paletas |
-| --- | --- |
-| `noche` | `ocaso`, `oasis`, `helada` |
-| `roscon` | `guinda`, `naranja`, `pistacho` |
-| `papel` | `lacre`, `abeto`, `nieve` |
+La paleta se elige en la etiqueta `<html>` de `index.html`: `data-paleta="ocaso"`, `"oasis"` o `"helada"`.

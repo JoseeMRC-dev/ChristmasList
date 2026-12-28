@@ -1,18 +1,17 @@
 <!DOCTYPE html>
-<html lang="es" data-diseno="noche" data-paleta="ocaso">
+<html lang="es" data-paleta="ocaso">
 <head>
 <meta charset="utf-8">
 <title>ChristamList</title>
-<meta name="claude:search" content="Lista de deseos navideña para los Reyes Magos, con foto y nombre de cada regalo enlazados a la tienda. Permite comparar tres diseños de web (noche de Reyes, roscón y papel de regalo) con tres paletas de color cada uno. Wishlist, carta a los Reyes, lista de regalos.">
+<meta name="claude:search" content="Lista de deseos navideña para los Reyes Magos, con foto y nombre de cada regalo enlazados a la tienda. Cabecera ilustrada con los tres Reyes en camello siguiendo la estrella. Wishlist, carta a los Reyes, lista de regalos.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Figtree:wght@400;600&family=Fredoka:wght@400;600&family=Young+Serif&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Young+Serif&display=swap">
 <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
 <header>
-  <!-- Diseño 1: noche de Reyes -->
-  <svg class="arte noche" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <svg class="arte" viewBox="0 0 1200 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
     <defs>
       <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--cielo1)"/><stop offset=".85" stop-color="var(--cielo2)"/></linearGradient>
       <radialGradient id="halo"><stop offset="0" stop-color="var(--astro)" stop-opacity=".55"/><stop offset="1" stop-color="var(--astro)" stop-opacity="0"/></radialGradient>
@@ -33,28 +32,6 @@
     <path fill="var(--duna3)" d="M0 560q300 60 620 10t580 10v60H0Z"/>
     <path fill="var(--fondo)" d="M0 612q340 40 660 4t540 8v16H0Z"/>
   </svg>
-  <!-- Diseño 2: roscón -->
-  <svg class="arte roscon" viewBox="0 0 600 600" aria-hidden="true">
-    <circle cx="308" cy="318" r="196" fill="none" stroke="var(--sombra)" stroke-width="142"/>
-    <g fill="none"><circle cx="300" cy="300" r="196" stroke="#a95a1f" stroke-width="142"/><circle cx="299" cy="296" r="196" stroke="#d98a35" stroke-width="124"/><circle cx="296" cy="290" r="200" stroke="#eba94f" stroke-width="74"/><path d="M118 214a200 200 0 0 1 150-120" stroke="#f8cf83" stroke-width="16" stroke-linecap="round"/></g>
-    <g id="frutas"></g>
-    <g transform="translate(300 306)"><path fill="var(--acento)" d="M-78 44-90-42l46 34L0-66l44 58 46-34-12 86q-78 20-156 0Z"/><path fill="var(--acento2)" d="M-78 44l-4-26q82 20 164 0l-4 26q-78 20-156 0Z"/><g fill="#fff"><circle cx="-90" cy="-44" r="9"/><circle cy="-68" r="9"/><circle cx="90" cy="-44" r="9"/></g></g>
-  </svg>
-  <!-- Diseño 3: papel de regalo -->
-  <svg class="arte papel" aria-hidden="true">
-    <defs><pattern id="papel" width="132" height="132" patternUnits="userSpaceOnUse" patternTransform="rotate(-14)">
-      <path fill="var(--dibujo)" d="M14 52 9 20l17 13 11-20 11 20 17-13-5 32Z"/>
-      <path fill="var(--acento)" d="M100 74q2 19 21 21-19 2-21 21-2-19-21-21 19-2 21-21Z"/>
-      <g fill="var(--dibujo2)"><circle cx="100" cy="30" r="9"/><circle cx="36" cy="98" r="9"/><circle cx="66" cy="66" r="4"/></g>
-    </pattern></defs>
-    <rect width="100%" height="100%" fill="var(--papel)"/><rect width="100%" height="100%" fill="url(#papel)"/>
-  </svg>
-  <svg class="lazo papel" viewBox="0 0 300 200" aria-hidden="true">
-    <path fill="var(--cinta2)" d="M138 106 84 198l-6-32-34 4 84-82ZM162 106l54 92 6-32 34 4-84-82Z"/>
-    <path fill="var(--cinta)" d="M150 96C100 10 22-4 12 48s70 76 138 48ZM150 96C200 10 278-4 288 48s-70 76-138 48Z"/>
-    <path fill="var(--cinta2)" d="M150 96C112 52 60 32 46 54s44 48 104 42ZM150 96c38-44 90-64 104-42s-44 48-104 42Z"/>
-    <rect x="126" y="70" width="48" height="50" rx="14" fill="var(--cinta)"/>
-  </svg>
   <div class="titular">
     <h1>Mi carta a los Reyes Magos</h1>
     <p id="cuenta">Esto es lo que me gustaría encontrar el 6 de enero.</p>
@@ -66,6 +43,5 @@
 </main>
 <footer><p>Gracias, Melchor, Gaspar y Baltasar.</p><p>El agua para los camellos está en la ventana.</p></footer>
 <script src="app.js"></script>
-<script src="previa.js"></script>
 </body>
 </html>
