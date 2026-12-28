@@ -1,4 +1,4 @@
-# ChristamList
+# ChristmasList
 
 Lista de regalos para los Reyes Magos. Web estática, sin instalación ni compilación.
 
