@@ -32,12 +32,14 @@ Se calculan solos con la fecha del dispositivo (función `reyes()` de `app.js`).
 | `api/foto.mjs` | Función de Vercel que saca la foto del enlace de la tienda |
 | `legal.js` | Condiciones y privacidad (el responsable y el contacto van en `config.js`) |
 | `estilos.css` | Diseño (los colores están en las primeras líneas) |
+| `vercel.json` | Cabeceras de seguridad |
 | `supabase/esquema.sql` | Tablas, funciones y permisos |
 
 ## Límites
 
 60 regalos por lista. Las fotos se reducen en el dispositivo antes de guardarse.
-Crear listas no exige registro ni tiene un tope por persona, así que conviene vigilar el tamaño de la base de datos si la web recibe muchas visitas.
+3 listas gratis por navegador. Se cambia en Supabase con `update privado.ajustes set listas_gratis = 5;`. Es un límite orientativo: sin cuentas de usuario, borrar los datos del navegador lo reinicia.
+Contra abusos, cada conexión puede crear 30 listas por hora (100 al día), guardar unos 15 MB por hora (40 al día) y pedir 20 fotos por minuto.
 
 La foto automática depende de cada tienda: algunas grandes bloquean las lecturas automáticas y ahí hay que copiar y pegar la foto o subirla a mano. De los libros con ISBN en el enlace se busca la portada en Open Library.
 

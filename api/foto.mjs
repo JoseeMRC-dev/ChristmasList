@@ -83,7 +83,7 @@ const entidades = t => t.replace(/&amp;/g, '&').replace(/&#x2f;/gi, '/').replace
 
 function atributos(etiqueta) {
   const a = {};
-  for (const m of etiqueta.matchAll(/([a-z][\w:-]*)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi)) {
+  for (const m of etiqueta.matchAll(/(?<![\w:-])([a-z][\w:-]{0,40})\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi)) {
     a[m[1].toLowerCase()] ??= entidades(m[2] ?? m[3] ?? m[4]);
   }
   return a;
@@ -100,14 +100,18 @@ function productos(nodo, fondo = 0) {
 
 export function candidatas(html, base) {
   const halladas = [];
-  for (const m of html.matchAll(/<script\b[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) {
-    try { halladas.push(...productos(JSON.parse(m[1].trim()))); } catch { /* datos mal escritos */ }
+  // La página la escribe cualquiera: cada búsqueda la recorre una sola vez, para que no pueda atascar la función
+  for (const m of html.matchAll(/<script\b[^<>]*>/gi)) {
+    if (!/application\/ld\+json/i.test(m[0])) continue;
+    const inicio = m.index + m[0].length, fin = html.indexOf('</script', inicio);
+    if (fin < 0) break;
+    try { halladas.push(...productos(JSON.parse(html.slice(inicio, fin).trim()))); } catch { /* datos mal escritos */ }
   }
   // Amazon no publica etiquetas estándar
   const amazon = html.match(/data-old-hires="(https:[^"]+)"/)?.[1] ?? html.match(/"(?:hiRes|large)":"(https:[^"]+)"/)?.[1];
   if (amazon) halladas.push(entidades(amazon));
   const metas = {};
-  for (const [etiqueta] of html.matchAll(/<(?:meta|link|img)\b[^>]*>/gi)) {
+  for (const [etiqueta] of html.matchAll(/<(?:meta|link|img)\b[^<>]*>/gi)) {
     const a = atributos(etiqueta);
     const clave = (a.property ?? a.name ?? a.itemprop ?? a.rel ?? '').toLowerCase();
     metas[clave] ??= a.content ?? a.href ?? a.src;
@@ -154,11 +158,23 @@ export async function buscarFoto(enlace, opciones = {}) {
 
 const error = (estado, texto) => Response.json({ error: texto }, { status: estado });
 
+// Tope por conexión. La cuenta vive en la memoria de cada instancia, así que es aproximado
+const POR_MINUTO = 20;
+let minuto = 0, pedidas = new Map();
+export function demasiadas(ip, ahora = Date.now()) {
+  const m = Math.floor(ahora / 60000);
+  if (m !== minuto) { minuto = m; pedidas = new Map(); }
+  const n = (pedidas.get(ip) ?? 0) + 1;
+  pedidas.set(ip, n);
+  return n > POR_MINUTO;
+}
+
 export async function POST(peticion) {
   // Solo para esta web: que no se use como servicio de descargas desde otras páginas
   const origen = peticion.headers.get('origin');
   const host = peticion.headers.get('x-forwarded-host') ?? peticion.headers.get('host');
   if (!origen || !URL.canParse(origen) || new URL(origen).host !== host) return error(403, 'No permitido');
+  if (demasiadas(peticion.headers.get('x-real-ip') ?? '')) return error(429, 'Demasiadas peticiones');
   let enlace;
   try { ({ enlace } = await peticion.json()); } catch { /* se rechaza abajo */ }
   if (typeof enlace !== 'string' || enlace.length > 2000 || !URL.canParse(enlace)) return error(400, 'Enlace no válido');

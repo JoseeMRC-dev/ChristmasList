@@ -2,6 +2,8 @@ import { SUPABASE_URL, SUPABASE_CLAVE } from './config.js';
 
 const MENSAJES = {
   NO_EXISTE: 'No encontramos ninguna lista con ese código. Revisa que esté completo.',
+  LIMITE_LISTAS: 'Ya tienes el máximo de listas gratis. Para crear otra, borra antes una que no uses.',
+  DEMASIADO_USO: 'Se han hecho muchos cambios desde tu conexión. Espera un rato y vuelve a intentarlo.',
   LISTA_LLENA: 'Esta lista ya tiene 60 regalos, que es el máximo.',
   REGALO_NO_EXISTE: 'Ese regalo ya no está en la lista. Recarga la página.',
 };
@@ -31,7 +33,7 @@ async function llamar(funcion, datos) {
   return cuerpo;
 }
 
-export const crearLista = (tipo, nombre) => llamar('crear_lista', { p_tipo: tipo, p_nombre: nombre });
+export const crearLista = (tipo, nombre, creador) => llamar('crear_lista', { p_tipo: tipo, p_nombre: nombre, p_creador: creador });
 export const verLista = codigo => llamar('ver_lista', { p_codigo: codigo });
 export const abrirLista = codigo => llamar('abrir_lista', { p_codigo: codigo });
 export const cambiarNombre = (codigo, nombre) => llamar('cambiar_nombre', { p_codigo: codigo, p_nombre: nombre });

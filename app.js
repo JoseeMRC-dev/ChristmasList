@@ -201,6 +201,15 @@ function inicio() {
         h('li', {}, h('strong', {}, 'Comparte el enlace'), 'Solo quien lo tenga podrá verla, y nadie más podrá cambiarla.')))].filter(Boolean));
 }
 
+// Número al azar que identifica a este navegador, solo para contar sus listas gratis
+function esteNavegador() {
+  try {
+    let n = localStorage.getItem('navegador');
+    if (!/^[0-9a-f-]{36}$/.test(n)) localStorage.setItem('navegador', n = crypto.randomUUID());
+    return n;
+  } catch { return null; } // modo privado
+}
+
 function crear() {
   cabecera({ vista: 'formulario', titulo: 'Crear mi lista' });
   main.replaceChildren(h('form', {
@@ -208,7 +217,7 @@ function crear() {
     onsubmit: alEnviar(async form => {
       const { tipo, nombre } = Object.fromEntries(new FormData(form));
       if (!nombre.trim()) throw new Error('Escribe de quién es la lista.');
-      const l = await api.crearLista(tipo, nombre.trim());
+      const l = await api.crearLista(tipo, nombre.trim(), esteNavegador());
       recuerdo.guardar({ codigo: l.codigo_edicion, nombre: nombre.trim(), tipo });
       recienCreada = l.codigo_edicion;
       location.hash = `#/editar/${l.codigo_edicion}`;

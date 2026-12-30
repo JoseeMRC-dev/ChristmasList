@@ -1,7 +1,7 @@
 // Textos legales. "## " marca un apartado; el resto son párrafos.
 import { RESPONSABLE, CONTACTO } from './config.js';
 
-const ACTUALIZADO = 'Última actualización: 28 de diciembre de 2026.';
+const ACTUALIZADO = 'Última actualización: 30 de diciembre de 2026.';
 const quien = RESPONSABLE ? `El responsable de esta web es ${RESPONSABLE}.` : '';
 const escribir = CONTACTO ? `Puedes escribir a ${CONTACTO}.` : '';
 
@@ -14,6 +14,7 @@ Al crear una lista aceptas estas condiciones.
 Cada lista tiene un enlace privado, para editarla, y otro para compartirla. Quien tenga un enlace puede usarlo, así que guarda bien el privado: no se puede recuperar.
 Eres responsable de lo que añades. No publiques contenido ilegal, ofensivo o que no tengas derecho a usar, ni datos personales de otras personas sin su permiso.
 Podemos retirar las listas que incumplan estas condiciones o que pongan en riesgo el servicio.
+Puedes tener hasta 3 listas gratis a la vez. Si borras una, puedes crear otra.
 ## Tiendas y productos
 Los enlaces llevan a tiendas ajenas a Starwished. No vendemos nada ni respondemos de sus precios, su disponibilidad, sus envíos o sus devoluciones.
 Los nombres, las marcas y las fotos de los productos pertenecen a sus dueños y solo se muestran para identificar cada regalo. Si eres titular de alguno y quieres que se retire, dínoslo.
@@ -31,15 +32,17 @@ ${quien} ${escribir}
 ## Qué datos guardamos
 Lo que escribes en tu lista: el nombre que pones, los regalos, sus enlaces, sus detalles y sus fotos, junto con la fecha en que los añades. No pedimos correo, contraseña ni teléfono. Puedes usar un apodo.
 Las fotos que subes se reducen en tu dispositivo antes de enviarse, y así pierden datos ocultos como la ubicación.
+Al crear una lista guardamos también un número al azar que genera tu navegador, para contar cuántas listas gratis tiene.
+Para frenar abusos contamos cuánto se usa la web desde cada conexión. No guardamos la dirección IP, sino un código calculado a partir de ella, que borramos después de 24 horas.
 Además, los proveedores que alojan la web pueden registrar datos técnicos, como la dirección IP, por seguridad.
 ## Para qué los usamos
-Solo para prestar el servicio que pides: guardar tu lista y mostrarla a quien tenga su enlace. No los vendemos, no hacemos publicidad y no te seguimos por internet. También contamos cuántas visitas recibe la web, de forma conjunta y sin identificar a nadie.
+Para prestar el servicio que pides (guardar tu lista y mostrarla a quien tenga su enlace) y para protegerlo de abusos. No los vendemos, no hacemos publicidad y no te seguimos por internet. También contamos cuántas visitas recibe la web, de forma conjunta y sin identificar a nadie.
 ## Quién puede verlos
 Cualquier persona que tenga el enlace o el código de tu lista. No aparece en ningún listado público.
 También los tratan, por encargo nuestro, los proveedores que hacen funcionar la web: Vercel (alojamiento) y Supabase (base de datos). Pueden tratar datos fuera del Espacio Económico Europeo con las garantías que exige la ley.
 Si pones el enlace de una tienda, nuestro servidor la visita para buscar la foto (o, si es un libro, busca la portada en Open Library), sin enviarles tus datos. Si pegas la dirección de una imagen, el navegador de quien vea la lista la carga desde esa otra web, que recibirá su dirección IP.
 ## Cookies
-No usamos cookies. Para contar las visitas usamos Vercel Web Analytics, que funciona sin ellas: recibe el tipo de página, la web de la que vienes, el país y el tipo de dispositivo, pero nunca el código de tu lista. Tu navegador guarda los enlaces de las listas que editas, para que las encuentres en la portada, y si ya has visto el tutorial. Esos datos no salen de tu dispositivo y puedes quitar las listas desde la portada.
+No usamos cookies. Para contar las visitas usamos Vercel Web Analytics, que funciona sin ellas: recibe el tipo de página, la web de la que vienes, el país y el tipo de dispositivo, pero nunca el código de tu lista. Tu navegador guarda los enlaces de las listas que editas, para que las encuentres en la portada, si ya has visto el tutorial y el número al azar que cuenta tus listas gratis. Solo ese número se envía, al crear una lista. Puedes quitar las listas desde la portada.
 ## Cuánto tiempo
 Hasta que borres el regalo o la lista. Al hacerlo se eliminan de la base de datos; las copias de seguridad de los proveedores pueden tardar un poco más en desaparecer.
 ## Tus derechos
