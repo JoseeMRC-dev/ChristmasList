@@ -197,7 +197,7 @@ function inicio() {
       h('h2', {}, 'Cómo funciona'),
       h('ol', { class: 'pasos' },
         h('li', {}, h('strong', {}, 'Crea tu lista'), 'Elige lista de deseos o de Reyes Magos. No hace falta registrarse.'),
-        h('li', {}, h('strong', {}, 'Añade tus regalos'), 'Pega el enlace de la tienda y buscamos la foto por ti.'),
+        h('li', {}, h('strong', {}, 'Añade tus regalos'), 'Pega el enlace de la tienda y ponle una foto.'),
         h('li', {}, h('strong', {}, 'Comparte el enlace'), 'Solo quien lo tenga podrá verla, y nadie más podrá cambiarla.')))].filter(Boolean));
 }
 
@@ -610,7 +610,7 @@ function formularioRegalo(codigo, r, alGuardar) {
 
 const PASOS = [
   ['¡Te damos la bienvenida!', 'Aquí creas tu lista de deseos o tu carta a los Reyes Magos. Sin registrarte y gratis.', ['img/corazon.svg', 'img/corona.svg']],
-  ['Añade lo que te gustaría', 'Pega el enlace de la tienda y buscamos la foto por ti. Si esa tienda no la da, cópiala y pégala tú.', ['img/auriculares.svg', 'img/camara.svg']],
+  ['Añade lo que te gustaría', 'Pega el enlace de la tienda y ponle una foto: cópiala y pégala, o súbela. En algunas tiendas se añade sola.', ['img/auriculares.svg', 'img/camara.svg']],
   ['Comparte tu lista', 'Tendrás un enlace para enviar a los demás, que solo pueden verla, y otro privado para editarla. ¡Guárdalo bien!', ['img/compartir.svg']],
 ];
 
