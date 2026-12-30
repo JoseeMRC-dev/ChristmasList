@@ -42,6 +42,16 @@ export const borrarRegalo = (codigo, id) => llamar('borrar_regalo', { p_codigo: 
 export const guardarRegalo = (codigo, { id = null, nombre, enlace, foto, detalles }) =>
   llamar('guardar_regalo', { p_codigo: codigo, p_id: id, p_nombre: nombre, p_enlace: enlace, p_foto: foto, p_detalles: detalles });
 
+// Envía al correo indicado los enlaces de la lista
+export async function enviarCorreo(codigo, para) {
+  const permiso = await llamar('pedir_correo', { p_codigo: codigo });
+  const r = await fetch('/api/correo', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ codigo, permiso, para }), signal: AbortSignal.timeout(20000),
+  });
+  if (r.status === 400) throw new Error('Esa dirección de correo no es válida.');
+  if (!r.ok) throw new Error('Ahora mismo no se puede enviar.');
+}
+
 // Pide a nuestro servidor la foto del producto. Devuelve la imagen, o null si la tienda no la da.
 // Si lo que falla es la conexión o nuestro servidor, da error, para no culpar a la tienda.
 export async function fotoDeTienda(enlace, senal) {

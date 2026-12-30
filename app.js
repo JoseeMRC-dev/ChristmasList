@@ -377,6 +377,25 @@ function dialogoCompartir(codigo, l, nueva = false) {
   const campo = (id, valor) => h('input', { id, readonly: true, value: valor, onfocus: e => e.target.select() });
   const cPublico = campo('enlace-publico', publico);
   const cPrivado = campo('enlace-privado', privado);
+  // Si nuestro envío falla, queda la opción de usar su propia aplicación de correo
+  const propio = porCorreo('Usar mi aplicación de correo', `Enlace privado: ${tituloLista(l)}`, `Para editar tu lista: ${privado}`,
+    'No reenvíes este correo: quien tenga ese enlace puede cambiar o borrar tu lista.', `Para compartirla, usa este otro: ${publico}`);
+  propio.hidden = true;
+  const formCorreo = h('form', {
+    class: 'por-correo', novalidate: true, hidden: true,
+    onsubmit: alEnviar(async form => {
+      const campoCorreo = form.elements.para;
+      campoCorreo.value = campoCorreo.value.trim();
+      if (!campoCorreo.value || !campoCorreo.checkValidity()) { campoCorreo.focus(); throw new Error('Escribe una dirección de correo válida.'); }
+      try { await api.enviarCorreo(codigo, campoCorreo.value); } catch (e) { propio.hidden = false; throw e; }
+      form.replaceChildren(h('p', { role: 'status' }, 'Correo enviado. Si no lo ves en unos minutos, mira en la carpeta de spam.'));
+    }),
+  },
+    h('label', { class: 'campo' }, 'Tu correo', h('input', { type: 'email', name: 'para', id: 'correo', maxlength: 254, autocomplete: 'email', placeholder: 'tucorreo@ejemplo.com' })),
+    h('p', { class: 'ayuda' }, 'Solo lo usamos para este envío. No lo guardamos en tu lista.'),
+    huecoError(),
+    h('button', { type: 'submit', class: 'boton suave' }, 'Enviar'), propio);
+  const pedir = h('button', { type: 'button', class: 'boton suave', onclick: () => { pedir.hidden = true; formCorreo.hidden = false; formCorreo.elements.para.focus(); } }, 'Enviármelo por correo');
   const d = dialogo(nueva ? '¡Tu lista está creada!' : 'Compartir lista',
     h('section', { class: 'enlace' },
       h('label', { for: 'enlace-publico' }, 'Enlace para compartir'),
@@ -393,8 +412,8 @@ function dialogoCompartir(codigo, l, nueva = false) {
       cPrivado,
       h('div', { class: 'fila' },
         h('button', { type: 'button', class: 'boton suave', onclick: () => copiar(privado, cPrivado) }, 'Copiar enlace privado'),
-        porCorreo('Enviármelo por correo', `Enlace privado: ${tituloLista(l)}`, `Para editar tu lista: ${privado}`,
-          'No reenvíes este correo: quien tenga ese enlace puede cambiar o borrar tu lista.', `Para compartirla, usa este otro: ${publico}`))),
+        pedir),
+      formCorreo),
     nueva && h('button', { type: 'button', class: 'boton ancho', onclick: () => d.close() }, 'Empezar a añadir regalos'));
 }
 

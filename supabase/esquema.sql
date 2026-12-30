@@ -55,12 +55,22 @@ create table if not exists privado.usos (
 );
 create index if not exists usos_hora on privado.usos (hora);
 
+-- Permisos para enviar por correo los enlaces de una lista. No se guarda a quién.
+create table if not exists privado.correos (
+  permiso uuid primary key default gen_random_uuid(),
+  lista_id uuid not null references privado.listas on delete cascade,
+  creado timestamptz not null default now(),
+  usado boolean not null default false
+);
+create index if not exists correos_lista on privado.correos (lista_id);
+
 create index if not exists regalos_lista on privado.regalos (lista_id, creado);
 
 alter table privado.listas enable row level security;
 alter table privado.regalos enable row level security;
 alter table privado.ajustes enable row level security;
 alter table privado.usos enable row level security;
+alter table privado.correos enable row level security;
 
 -- ---------- Funciones internas ----------
 
@@ -215,6 +225,33 @@ begin
   delete from privado.regalos where id = p_id and lista_id = l.id;
 end $$;
 
+-- La web pide un permiso y nuestro servidor lo gasta al enviar. Así los topes se cuentan aquí:
+-- 5 correos por hora y conexión (15 al día), 5 al día por lista y 95 al día en total (Resend da 100 gratis).
+create or replace function public.pedir_correo(p_codigo text) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  l privado.listas := privado.lista_editable(p_codigo);
+  v uuid;
+begin
+  perform privado.gastar('correos', 1, 5, 15);
+  delete from privado.correos where creado < now() - interval '24 hours';
+  if (select count(*) from privado.correos where lista_id = l.id) >= 5 then raise exception 'DEMASIADO_USO'; end if;
+  insert into privado.correos (lista_id) values (l.id) returning permiso into v;
+  return v;
+end $$;
+
+create or replace function public.usar_correo(p_codigo text, p_permiso uuid) returns json
+language plpgsql security definer set search_path = '' as $$
+declare l privado.listas := privado.lista_editable(p_codigo);
+begin
+  perform pg_advisory_xact_lock(hashtextextended('correos', 0));
+  if (select count(*) from privado.correos where usado and creado > now() - interval '24 hours') >= 95 then raise exception 'SIN_CORREOS'; end if;
+  update privado.correos set usado = true
+  where permiso = p_permiso and lista_id = l.id and not usado and creado > now() - interval '10 minutes';
+  if not found then raise exception 'SIN_PERMISO'; end if;
+  return json_build_object('tipo', l.tipo, 'nombre', l.nombre, 'codigo', l.codigo);
+end $$;
+
 -- ---------- Permisos ----------
 revoke all on all tables in schema privado from public, anon, authenticated;
 revoke all on all functions in schema privado from public, anon, authenticated;
@@ -224,7 +261,8 @@ begin
   foreach f in array array[
     'public.crear_lista(text,text,uuid)', 'public.ver_lista(text)', 'public.abrir_lista(text)',
     'public.cambiar_nombre(text,text)', 'public.borrar_lista(text)',
-    'public.guardar_regalo(text,uuid,text,text,text,text)', 'public.borrar_regalo(text,uuid)'
+    'public.guardar_regalo(text,uuid,text,text,text,text)', 'public.borrar_regalo(text,uuid)',
+    'public.pedir_correo(text)', 'public.usar_correo(text,uuid)'
   ]::regprocedure[] loop
     execute format('revoke all on function %s from public, authenticated', f);
     execute format('grant execute on function %s to anon', f);

@@ -116,6 +116,7 @@ dialog::backdrop{background:#000000b3;-webkit-backdrop-filter:blur(6px);backdrop
 .fila .boton{flex:1}
 .enlace .fila .boton{padding-inline:12px}
 @media (max-width:480px){.enlace .fila .boton:not(.suave){flex-basis:100%}}
+.por-correo{display:grid;gap:10px}
 .enlace{display:grid;gap:10px;margin:0 0 18px!important}
 .enlace label{font-weight:600;font-size:18px}
 .privado{border-top:1px solid #ffffff33;padding-top:18px}
