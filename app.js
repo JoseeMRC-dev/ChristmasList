@@ -436,14 +436,18 @@ function formularioRegalo(codigo, r, alGuardar) {
     previa.classList.add('buscando');
     estado.textContent = 'Buscando la foto en la tienda…';
     trabajo = (async () => {
-      const imagen = await api.fotoDeTienda(url, mia.signal);
-      const datos = imagen && await reducirFoto(imagen).catch(() => null);
+      let datos = null, averia = false;
+      try {
+        const imagen = await api.fotoDeTienda(url, mia.signal);
+        datos = imagen && await reducirFoto(imagen);
+      } catch (e) { averia = true; if (!mia.signal.aborted) console.error(e); }
       if (mia.signal.aborted) return;
       previa.classList.remove('buscando');
       if (datos) { direccion.value = ''; poner(datos, true); estado.textContent = 'Foto encontrada en la tienda.'; }
       else {
         if (deTienda) poner('');
-        estado.textContent = 'Esta tienda no deja coger la foto. Puedes subirla tú o guardar el regalo sin ella.';
+        estado.textContent = averia ? 'No se ha podido buscar la foto. Pulsa «Coger de la tienda» para volver a intentarlo.'
+          : 'Esta tienda no deja coger la foto. Cópiala en su web y pulsa «Pegar foto», o súbela tú.';
       }
     })();
   };
@@ -473,17 +477,30 @@ function formularioRegalo(codigo, r, alGuardar) {
     // Al escribir y no al salir del campo: así nada se mueve justo al pulsar el botón de guardar
     oninput: () => { clearTimeout(esperaFoto); esperaFoto = setTimeout(leerDireccion, 400); },
   });
+  const usar = f => {
+    cancelar();
+    estado.textContent = 'Preparando la foto…';
+    trabajo = reducirFoto(f).then(x => { direccion.value = ''; poner(x); }, e => { estado.textContent = e.message; });
+  };
   const archivo = h('input', {
     type: 'file', accept: 'image/*', id: 'foto-archivo',
     onchange: () => {
       const f = archivo.files[0];
       archivo.value = '';
-      if (!f) return;
-      cancelar();
-      estado.textContent = 'Preparando la foto…';
-      trabajo = reducirFoto(f).then(x => { direccion.value = ''; poner(x); }, e => { estado.textContent = e.message; });
+      if (f) usar(f);
     },
   });
+  // Foto copiada en la web de la tienda
+  const pegar = h('button', { type: 'button', class: 'boton suave', onclick: async () => {
+    try {
+      for (const x of await navigator.clipboard.read()) {
+        const tipo = x.types.find(t => t.startsWith('image/'));
+        if (tipo) return usar(await x.getType(tipo));
+      }
+      estado.textContent = 'No hay ninguna foto copiada. En la tienda, mantén pulsada la foto (o clic derecho) y elige «Copiar imagen».';
+    } catch { estado.textContent = 'El navegador no deja leer lo copiado. Prueba con Ctrl + V o sube la foto.'; }
+  } }, 'Pegar foto');
+  pegar.hidden = !navigator.clipboard?.read;
 
   const d = dialogo(r ? 'Editar regalo' : 'Añadir regalo', h('form', {
     novalidate: true,
@@ -508,7 +525,7 @@ function formularioRegalo(codigo, r, alGuardar) {
     h('div', { class: 'elegir-foto' },
       h('span', { class: 'foto' }, previa),
       h('div', {},
-        h('div', { class: 'fila' }, traer, h('label', { class: 'boton suave subir' }, 'Subir foto', archivo)),
+        h('div', { class: 'fila' }, traer, pegar, h('label', { class: 'boton suave subir' }, 'Subir foto', archivo)),
         h('label', { class: 'campo' }, 'o pega la dirección de la imagen', direccion),
         quitar)),
     estado,
@@ -516,6 +533,10 @@ function formularioRegalo(codigo, r, alGuardar) {
     huecoError(),
     h('button', { type: 'submit', class: 'boton ancho' }, r ? 'Guardar cambios' : 'Añadir a mi lista')));
   d.addEventListener('close', cancelar);
+  d.addEventListener('paste', e => {
+    const f = [...e.clipboardData.files].find(x => x.type.startsWith('image/'));
+    if (f) { e.preventDefault(); usar(f); }
+  });
   poner(foto);
 }
 
@@ -523,7 +544,7 @@ function formularioRegalo(codigo, r, alGuardar) {
 
 const PASOS = [
   ['¡Te damos la bienvenida!', 'Aquí creas tu lista de deseos o tu carta a los Reyes Magos. Sin registrarte y gratis.', ['img/corazon.svg', 'img/corona.svg']],
-  ['Añade lo que te gustaría', 'Pega el enlace de la tienda y buscamos la foto por ti. Si esa tienda no la da, puedes subirla tú.', ['img/auriculares.svg', 'img/camara.svg']],
+  ['Añade lo que te gustaría', 'Pega el enlace de la tienda y buscamos la foto por ti. Si esa tienda no la da, cópiala y pégala tú.', ['img/auriculares.svg', 'img/camara.svg']],
   ['Comparte tu lista', 'Tendrás un enlace para enviar a los demás, que solo pueden verla, y otro privado para editarla. ¡Guárdalo bien!', ['img/compartir.svg']],
 ];
 

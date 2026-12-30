@@ -39,6 +39,6 @@ Se calculan solos con la fecha del dispositivo (función `reyes()` de `app.js`).
 60 regalos por lista. Las fotos se reducen en el dispositivo antes de guardarse.
 Crear listas no exige registro ni tiene un tope por persona, así que conviene vigilar el tamaño de la base de datos si la web recibe muchas visitas.
 
-La foto automática depende de cada tienda: algunas grandes bloquean las lecturas automáticas y ahí hay que subir la foto a mano.
+La foto automática depende de cada tienda: algunas grandes bloquean las lecturas automáticas y ahí hay que copiar y pegar la foto o subirla a mano. De los libros con ISBN en el enlace se busca la portada en Open Library.
 
 La letra Onest se distribuye con licencia SIL Open Font License 1.1.

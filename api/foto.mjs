@@ -39,10 +39,11 @@ function comprobar(url) {
   if (net.isIP(host) ? !esPublica(host) : !host.includes('.')) throw new Error('Dirección no permitida');
 }
 
-async function descargar(direccion, { limite, cortar = false, acepta, senal, agente }) {
+async function descargar(direccion, { limite, cortar = false, acepta, senal, agente, alPasar }) {
   let url = new URL(direccion);
   for (let salto = 0; salto < 6; salto++) {
     comprobar(url);
+    alPasar?.(url.href);
     const res = await new Promise((bien, mal) => {
       (url.protocol === 'https:' ? https : http).get(url, {
         lookup: resolver, agent: agente, signal: senal,
@@ -130,15 +131,21 @@ export async function buscarFoto(enlace, opciones = {}) {
   let lista = [];
   let fallo = 'La página no indica ninguna foto';
   let final = enlace;
+  // La página de Amazon para móviles no lleva la foto: se pide la normal
+  const pagina = new URL(enlace);
+  if (/(^|\.)amazon\./.test(pagina.hostname)) pagina.pathname = pagina.pathname.replace(/^\/gp\/aw\/d\//, '/dp/');
   try {
-    const p = await descargar(enlace, { limite: LIMITE_PAGINA, cortar: true, acepta: 'text/html,application/xhtml+xml,image/*;q=0.8', senal, ...opciones });
-    final = p.url.href;
+    const p = await descargar(pagina.href, { alPasar: u => { final = u; }, limite: LIMITE_PAGINA, cortar: true, acepta: 'text/html,application/xhtml+xml,image/*;q=0.8', senal, ...opciones });
     if (p.tipo.startsWith('image/')) lista = [final];
     else lista = candidatas(p.datos.toString('utf8'), p.url);
   } catch (e) { fallo = e.message; }
   // Si Amazon no deja leer la página, muchos productos tienen la foto en una dirección fija
-  const asin = /(^|\.)amazon\./.test(new URL(final).hostname) && final.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})(?=[/?#]|$)/)?.[1];
+  const asin = /(^|\.)amazon\./.test(new URL(final).hostname) && final.match(/\/(?:dp|gp\/product|gp\/aw\/d)\/([A-Z0-9]{10})(?=[/?#]|$)/i)?.[1].toUpperCase();
   if (asin) lista.push(`https://images-na.ssl-images-amazon.com/images/P/${asin}.01._SCLZZZZZZZ_.jpg`);
+  // Libros: el ISBN suele ir en el enlace, y Open Library ofrece las portadas para usarlas así
+  const isbn = final.match(/(?<!\d)97[89]\d{10}(?!\d)/)?.[0];
+  const suma = [...(isbn ?? '1')].reduce((t, c, i) => t + c * (i % 2 ? 3 : 1), 0);
+  if (isbn && suma % 10 === 0) lista.push(`https://covers.openlibrary.org/b/isbn/${isbn}-L.jpg?default=false`);
   for (const u of lista) {
     try { return await traer(u); } catch (e) { fallo = e.message; }
   }

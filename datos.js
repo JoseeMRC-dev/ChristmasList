@@ -41,12 +41,21 @@ export const guardarRegalo = (codigo, { id = null, nombre, enlace, foto, detalle
   llamar('guardar_regalo', { p_codigo: codigo, p_id: id, p_nombre: nombre, p_enlace: enlace, p_foto: foto, p_detalles: detalles });
 
 // Pide a nuestro servidor la foto del producto. Devuelve la imagen, o null si la tienda no la da.
+// Si lo que falla es la conexión o nuestro servidor, da error, para no culpar a la tienda.
 export async function fotoDeTienda(enlace, senal) {
+  const control = new AbortController(); // AbortSignal.any no existe en navegadores de hace pocos años
+  const cancelar = () => control.abort();
+  const reloj = setTimeout(cancelar, 20000);
+  senal.addEventListener('abort', cancelar);
   try {
     const r = await fetch('/api/foto', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enlace }),
-      signal: AbortSignal.any([senal, AbortSignal.timeout(20000)]),
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ enlace }), signal: control.signal,
     });
-    return r.ok && r.headers.get('content-type')?.startsWith('image/') ? await r.blob() : null;
-  } catch { return null; }
+    if (r.ok && r.headers.get('content-type')?.startsWith('image/')) return await r.blob();
+    if (r.status === 422) return null;
+    throw new Error(`foto: ${r.status}`);
+  } finally {
+    clearTimeout(reloj);
+    senal.removeEventListener('abort', cancelar);
+  }
 }

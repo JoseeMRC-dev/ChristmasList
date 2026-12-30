@@ -37,7 +37,7 @@ Solo para prestar el servicio que pides: guardar tu lista y mostrarla a quien te
 ## Quién puede verlos
 Cualquier persona que tenga el enlace o el código de tu lista. No aparece en ningún listado público.
 También los tratan, por encargo nuestro, los proveedores que hacen funcionar la web: Vercel (alojamiento) y Supabase (base de datos). Pueden tratar datos fuera del Espacio Económico Europeo con las garantías que exige la ley.
-Si pones el enlace de una tienda, nuestro servidor la visita para buscar la foto, sin enviarle tus datos. Si pegas la dirección de una imagen, el navegador de quien vea la lista la carga desde esa otra web, que recibirá su dirección IP.
+Si pones el enlace de una tienda, nuestro servidor la visita para buscar la foto (o, si es un libro, busca la portada en Open Library), sin enviarles tus datos. Si pegas la dirección de una imagen, el navegador de quien vea la lista la carga desde esa otra web, que recibirá su dirección IP.
 ## Cookies
 No usamos cookies. Para contar las visitas usamos Vercel Web Analytics, que funciona sin ellas: recibe el tipo de página, la web de la que vienes, el país y el tipo de dispositivo, pero nunca el código de tu lista. Tu navegador guarda los enlaces de las listas que editas, para que las encuentres en la portada, y si ya has visto el tutorial. Esos datos no salen de tu dispositivo y puedes quitar las listas desde la portada.
 ## Cuánto tiempo
