@@ -114,6 +114,8 @@ dialog::backdrop{background:#000000b3;-webkit-backdrop-filter:blur(6px);backdrop
 .cerrar{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:none;color:#fff;font-size:28px;line-height:1;cursor:pointer}
 .fila{display:flex;flex-wrap:wrap;gap:10px}
 .fila .boton{flex:1}
+.enlace .fila .boton{padding-inline:12px}
+@media (max-width:480px){.enlace .fila .boton:not(.suave){flex-basis:100%}}
 .enlace{display:grid;gap:10px;margin:0 0 18px!important}
 .enlace label{font-weight:600;font-size:18px}
 .privado{border-top:1px solid #ffffff33;padding-top:18px}

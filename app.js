@@ -364,6 +364,13 @@ function confirmar(titulo, texto, accion, tarea) {
       h('button', { type: 'button', class: 'boton suave', onclick: () => d.close() }, 'Cancelar'))));
 }
 
+// Abre la aplicación de correo con el mensaje escrito: por nuestro servidor no pasa ninguna dirección
+const porCorreo = (texto, asunto, ...lineas) => h('a', {
+  class: 'boton suave',
+  href: `mailto:?subject=${encodeURIComponent(asunto)}&body=${encodeURIComponent(lineas.join('\r\n\r\n'))}`,
+  onclick: () => avisar('Abriendo tu correo. Si no se abre, copia el enlace.'),
+}, texto);
+
 function dialogoCompartir(codigo, l, nueva = false) {
   const publico = enlaceA(`ver/${l.codigo}`);
   const privado = enlaceA(`editar/${codigo}`);
@@ -377,13 +384,17 @@ function dialogoCompartir(codigo, l, nueva = false) {
       cPublico,
       h('div', { class: 'fila' },
         h('button', { type: 'button', class: 'boton', onclick: () => copiar(publico, cPublico) }, 'Copiar enlace'),
-        h('a', { class: 'boton suave', target: '_blank', rel: 'noopener', href: `https://wa.me/?text=${encodeURIComponent(`${tituloLista(l)}: ${publico}`)}` }, 'WhatsApp')),
+        h('a', { class: 'boton suave', target: '_blank', rel: 'noopener', href: `https://wa.me/?text=${encodeURIComponent(`${tituloLista(l)}: ${publico}`)}` }, 'WhatsApp'),
+        porCorreo('Correo', tituloLista(l), `Puedes ver la lista aquí: ${publico}`, `O entra en ${enlaceA('abrir')} con este código: ${bonito(l.codigo)}`)),
       h('p', {}, 'O dales este código: ', h('strong', { class: 'codigo' }, bonito(l.codigo)))),
     h('section', { class: 'enlace privado' },
       h('label', { for: 'enlace-privado' }, 'Tu enlace privado'),
       h('p', {}, 'Guárdalo y no lo compartas: es la única forma de editar tu lista desde otro dispositivo, y no se puede recuperar.'),
       cPrivado,
-      h('button', { type: 'button', class: 'boton suave', onclick: () => copiar(privado, cPrivado) }, 'Copiar enlace privado')),
+      h('div', { class: 'fila' },
+        h('button', { type: 'button', class: 'boton suave', onclick: () => copiar(privado, cPrivado) }, 'Copiar enlace privado'),
+        porCorreo('Enviármelo por correo', `Enlace privado: ${tituloLista(l)}`, `Para editar tu lista: ${privado}`,
+          'No reenvíes este correo: quien tenga ese enlace puede cambiar o borrar tu lista.', `Para compartirla, usa este otro: ${publico}`))),
     nueva && h('button', { type: 'button', class: 'boton ancho', onclick: () => d.close() }, 'Empezar a añadir regalos'));
 }
 
