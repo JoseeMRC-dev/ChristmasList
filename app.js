@@ -404,9 +404,10 @@ async function reducirFoto(archivo) {
 function formularioRegalo(codigo, r, alGuardar) {
   let foto = r?.foto ?? '';
   let deTienda = false;  // la foto actual la puso la búsqueda automática, así que se puede cambiar sola
+  let aMano = false;     // se está cargando una foto elegida a mano: la búsqueda en la tienda no debe pisarla
   let trabajo = null;    // foto que se está buscando o reduciendo
   let busqueda = null;   // para cancelar la búsqueda anterior
-  let buscado = r?.enlace ?? '';
+  let buscado = r?.foto ? r.enlace ?? '' : ''; // si se guardó sin foto, se busca al abrir
   let esperaFoto, esperaTienda;
 
   const estado = h('p', { class: 'ayuda', role: 'status' });
@@ -426,6 +427,7 @@ function formularioRegalo(codigo, r, alGuardar) {
     clearTimeout(esperaFoto);
     clearTimeout(esperaTienda);
     busqueda?.abort();
+    aMano = false;
     previa.classList.remove('buscando');
   };
 
@@ -443,7 +445,7 @@ function formularioRegalo(codigo, r, alGuardar) {
       } catch (e) { averia = true; if (!mia.signal.aborted) console.error(e); }
       if (mia.signal.aborted) return;
       previa.classList.remove('buscando');
-      if (datos) { direccion.value = ''; poner(datos, true); estado.textContent = 'Foto encontrada en la tienda.'; }
+      if (datos) { vaciarDireccion(); poner(datos, true); estado.textContent = 'Foto encontrada en la tienda.'; }
       else {
         if (deTienda) poner('');
         estado.textContent = averia ? 'No se ha podido buscar la foto. Pulsa «Coger de la tienda» para volver a intentarlo.'
@@ -455,7 +457,7 @@ function formularioRegalo(codigo, r, alGuardar) {
   const mirarEnlace = () => {
     const url = leerEnlace(tienda.value);
     traer.disabled = !url;
-    if (url && url !== buscado && (!foto || deTienda)) buscarEnTienda(url);
+    if (url && url !== buscado && !aMano && (!foto || deTienda)) buscarEnTienda(url);
   };
   const tienda = h('input', {
     name: 'enlace', id: 'regalo-enlace', inputmode: 'url', autocomplete: 'off', placeholder: 'https://…', maxlength: 2000, value: r?.enlace,
@@ -464,12 +466,46 @@ function formularioRegalo(codigo, r, alGuardar) {
   const traer = h('button', { type: 'button', class: 'boton suave', onclick: () => buscarEnTienda(leerEnlace(tienda.value)) }, 'Coger de la tienda');
   traer.disabled = !leerEnlace(tienda.value);
 
-  const quitar = h('button', { type: 'button', class: 'texto', onclick: () => { cancelar(); direccion.value = ''; poner(''); } }, 'Quitar foto');
+  const quitar = h('button', { type: 'button', class: 'texto', onclick: () => { cancelar(); vaciarDireccion(); poner(''); } }, 'Quitar foto');
+
+  // Dirección de una imagen. Vale también la página del producto: el servidor saca la foto de ella
+  let leida = foto.startsWith('data:') ? '' : foto;
+  const vaciarDireccion = () => { direccion.value = leida = ''; };
+  const cargarDireccion = url => {
+    cancelar();
+    const mia = busqueda = new AbortController();
+    previa.classList.add('buscando');
+    aMano = true;
+    estado.textContent = 'Cargando la foto…';
+    trabajo = (async () => {
+      let datos = null;
+      try {
+        const imagen = await api.fotoDeTienda(url, mia.signal);
+        datos = imagen && await reducirFoto(imagen);
+      } catch (e) { if (!mia.signal.aborted) console.error(e); }
+      // Hay webs que solo dejan ver la imagen desde un navegador: entonces se enlaza
+      if (!datos && !mia.signal.aborted) {
+        const prueba = new Image();
+        prueba.referrerPolicy = 'no-referrer';
+        prueba.src = url;
+        if (await prueba.decode().then(() => true, () => false)) datos = url;
+      }
+      if (mia.signal.aborted) return;
+      aMano = false;
+      previa.classList.remove('buscando');
+      poner(datos ?? '');
+      estado.textContent = datos ? 'Foto añadida.' : 'No se puede sacar la foto de esa dirección. En la tienda, haz clic derecho en la foto (o mantenla pulsada), elige «Copiar imagen» y pulsa «Pegar foto».';
+    })();
+  };
   const leerDireccion = () => {
     clearTimeout(esperaFoto);
-    const u = leerEnlace(direccion.value);
+    const texto = direccion.value.trim();
+    if (texto === leida) return true;
+    if (/^data:image\//i.test(texto)) { usarDatos(texto); return true; }
+    const u = leerEnlace(texto);
     if (u === null) { estado.textContent = 'Esa dirección de imagen no es válida.'; return false; }
-    if (u ? u !== foto : !foto.startsWith('data:') && foto) { cancelar(); poner(u); }
+    leida = texto;
+    if (u) cargarDireccion(u); else { cancelar(); poner(''); }
     return true;
   };
   const direccion = h('input', {
@@ -480,7 +516,15 @@ function formularioRegalo(codigo, r, alGuardar) {
   const usar = f => {
     cancelar();
     estado.textContent = 'Preparando la foto…';
-    trabajo = reducirFoto(f).then(x => { direccion.value = ''; poner(x); }, e => { estado.textContent = e.message; });
+    vaciarDireccion();
+    aMano = true;
+    trabajo = reducirFoto(f).then(poner, e => { estado.textContent = e.message; }).finally(() => { aMano = false; });
+  };
+  // Algunas webs, como Google Imágenes, dan la foto entera escrita como texto
+  const usarDatos = texto => {
+    const [cabeza, cuerpo = ''] = texto.split(',');
+    try { usar(new Blob([Uint8Array.from(atob(cuerpo), x => x.charCodeAt(0))], { type: cabeza.slice(5).split(';')[0] })); }
+    catch { vaciarDireccion(); estado.textContent = 'La dirección de la imagen está incompleta. Prueba con «Copiar imagen».'; }
   };
   const archivo = h('input', {
     type: 'file', accept: 'image/*', id: 'foto-archivo',
@@ -490,17 +534,37 @@ function formularioRegalo(codigo, r, alGuardar) {
       if (f) usar(f);
     },
   });
-  // Foto copiada en la web de la tienda
+  // Lo copiado en la tienda: la foto, su dirección o el enlace del producto
+  const usarTexto = texto => {
+    if (/^data:image\//i.test(texto.trim())) return usarDatos(texto.trim());
+    const url = leerEnlace(texto);
+    if (!url) {
+      estado.textContent = 'No hay ninguna foto copiada. En la tienda, haz clic derecho en la foto (o mantenla pulsada) y elige «Copiar imagen».';
+    } else if (url === leerEnlace(tienda.value)) buscarEnTienda(url);
+    else if (!tienda.value.trim() && !/\.(jpe?g|png|webp|gif|avif)\b/i.test(url)) {
+      tienda.value = url;
+      traer.disabled = false;
+      buscarEnTienda(url);
+    } else {
+      direccion.value = url;
+      leida = '';
+      leerDireccion();
+    }
+  };
   const pegar = h('button', { type: 'button', class: 'boton suave', onclick: async () => {
     try {
-      for (const x of await navigator.clipboard.read()) {
+      const copiado = navigator.clipboard.read ? await navigator.clipboard.read() : [];
+      for (const x of copiado) {
         const tipo = x.types.find(t => t.startsWith('image/'));
         if (tipo) return usar(await x.getType(tipo));
       }
-      estado.textContent = 'No hay ninguna foto copiada. En la tienda, mantén pulsada la foto (o clic derecho) y elige «Copiar imagen».';
-    } catch { estado.textContent = 'El navegador no deja leer lo copiado. Prueba con Ctrl + V o sube la foto.'; }
+      usarTexto(await navigator.clipboard.readText());
+    } catch (e) {
+      console.error(e);
+      estado.textContent = 'El navegador no deja leer lo copiado. Permite el acceso al portapapeles, o pulsa Ctrl + V en la casilla de la dirección.';
+    }
   } }, 'Pegar foto');
-  pegar.hidden = !navigator.clipboard?.read;
+  pegar.hidden = !navigator.clipboard?.readText;
 
   const d = dialogo(r ? 'Editar regalo' : 'Añadir regalo', h('form', {
     novalidate: true,
@@ -514,6 +578,7 @@ function formularioRegalo(codigo, r, alGuardar) {
       mirarEnlace(); // por si se pulsa justo después de pegar el enlace
       await trabajo;
       if (!d.open) return; // se ha cerrado mientras se buscaba la foto
+      if (direccion.value.trim() && !foto) throw new Error('No se puede sacar la foto de esa dirección. Bórrala o pega la imagen.');
       const guardado = await api.guardarRegalo(codigo, { id: r?.id, nombre: nombre.trim(), enlace: url, foto, detalles });
       d.close();
       alGuardar(guardado);
@@ -526,7 +591,7 @@ function formularioRegalo(codigo, r, alGuardar) {
       h('span', { class: 'foto' }, previa),
       h('div', {},
         h('div', { class: 'fila' }, traer, pegar, h('label', { class: 'boton suave subir' }, 'Subir foto', archivo)),
-        h('label', { class: 'campo' }, 'o pega la dirección de la imagen', direccion),
+        h('label', { class: 'campo' }, 'o pega el enlace de la foto', direccion),
         quitar)),
     estado,
     h('label', { class: 'campo' }, 'Detalles (opcional)', h('input', { name: 'detalles', id: 'regalo-detalles', maxlength: 200, autocomplete: 'off', placeholder: 'Talla, color, modelo…', value: r?.detalles })),
@@ -538,6 +603,7 @@ function formularioRegalo(codigo, r, alGuardar) {
     if (f) { e.preventDefault(); usar(f); }
   });
   poner(foto);
+  mirarEnlace();
 }
 
 /* ---------- Tutorial ---------- */
